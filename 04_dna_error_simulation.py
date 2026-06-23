@@ -1,108 +1,1170 @@
-import random, sys, os, math
-import pandas as pd
-sys.path.insert(0, '.')
-from dna_codec import encode_to_dna, decode_from_dna, PAYLOAD_BITS
+"""
+04_dna_error_simulation.py
+
+End-to-end simulacija otpornosti DNA-storage sistema na greške.
+
+Ovaj fajl koristi:
+    - Minnen2018 kompresijski model
+    - custom serijalizaciju CompressAI bitstreama
+    - DNA Fountain kodek iz 03_dna_codec.py / dna_codec.py
+    - CRC-16 validaciju oligo-sekvenci
+    - SHA-256 provjeru potpunog bitstreama
+    - simulaciju supstitucija i gubitka oliga
+    - Monte Carlo evaluaciju
+
+Cilj:
+    Analizirati koliko je sistem otporan na DNA greške nakon što je slika
+    komprimirana AI kompresijom i pohranjena kroz DNA Fountain kodiranje.
+
+Važna metodološka razlika u odnosu na raniju verziju:
+    Neuspješna rekonstrukcija se više ne predstavlja kao PSNR=0.
+    Umjesto toga eksplicitno se bilježi:
+        - dna_decode_success
+        - bitstream_hash_ok
+        - decompress_success
+        - end_to_end_success
+        - psnr_recovered samo ako je rekonstrukcija zaista uspjela
+
+Glavni izlazi:
+    results/error_simulation_per_run.csv
+        Detaljni rezultati za svaku sliku, svaki seed i svaki scenario.
+
+    results/error_simulation_summary.csv
+        Agregirani rezultati po scenariju, sub_rate, loss_rate i redundanciji.
+
+    results/error_simulation.csv
+        Kompatibilni sažetak za starije plotting skripte:
+        substitution_only + redundancy=3.0.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import math
+import os
+import random
+import struct
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
 import numpy as np
-from PIL import Image
-import torchvision.transforms as transforms
+import pandas as pd
 import torch
+from PIL import Image
+from torchvision import transforms
 from compressai.zoo import mbt2018
 
-NUCLEOTIDES = list('ATCG')
 
-def introduce_errors(oligos, sub_rate=0.0, seed=42):
+# ============================================================
+# 1. Import DNA kodeka
+# ============================================================
+
+"""
+Preporuka:
+    Sačuvaj prethodni fajl kao dna_codec.py.
+
+Ako ga ipak držiš kao 03_dna_codec.py, fallback import ispod će ga pokušati
+učitati direktno iz tog fajla.
+"""
+
+try:
+    from dna_codec import (
+        encode_to_dna,
+        decode_from_dna,
+        theoretical_oligo_survival_probability,
+        OLIGO_BASES,
+        PAYLOAD_BYTES,
+        NUCLEOTIDES,
+    )
+except ModuleNotFoundError:
+    spec = importlib.util.spec_from_file_location("dna_codec", "03_dna_codec.py")
+    if spec is None or spec.loader is None:
+        raise ImportError(
+            "Ne mogu pronaći dna_codec.py niti 03_dna_codec.py. "
+            "Sačuvaj prethodni fajl kao dna_codec.py ili ga ostavi kao 03_dna_codec.py."
+        )
+
+    dna_codec = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(dna_codec)
+
+    encode_to_dna = dna_codec.encode_to_dna
+    decode_from_dna = dna_codec.decode_from_dna
+    theoretical_oligo_survival_probability = dna_codec.theoretical_oligo_survival_probability
+    OLIGO_BASES = dna_codec.OLIGO_BASES
+    PAYLOAD_BYTES = dna_codec.PAYLOAD_BYTES
+    NUCLEOTIDES = dna_codec.NUCLEOTIDES
+
+
+# ============================================================
+# 2. Globalne postavke eksperimenta
+# ============================================================
+
+KODAK_DIR = Path("kodak")
+RESULTS_DIR = Path("results")
+
+DEVICE = torch.device(os.environ.get(
+    "EVAL_DEVICE",
+    "cuda" if torch.cuda.is_available() else "cpu"
+))
+
+RANDOM_SEED = 1234
+
+# Minnen2018 quality 3 je odabran na osnovu kompresijskog eksperimenta:
+# dobar PSNR i MS-SSIM uz mali BPP.
+MODEL_NAME = "minnen2018"
+QUALITY = 3
+
+# Glavna redundancija za finalne rezultate.
+# Dodatne vrijednosti koristimo da pokažemo uticaj redundancije na prag otpornosti.
+# TODO vratiti na 10 REDUNDANCIES
+#REDUNDANCIES = [2.0, 2.5, 3.0]
+REDUNDANCIES = [3.0]
+
+# Broj Monte Carlo ponavljanja po kombinaciji parametara.
+# Za brzi test možeš privremeno staviti 3.
+# Za finalnije rezultate preporuka je 10 ili više.
+# TODO vratiti na 10 N_RUNS
+#N_RUNS = 10
+N_RUNS = 10
+
+RUN_SEEDS = [1000 + i for i in range(N_RUNS)]
+
+# Supstitucija po bazi.
+# sub_rate = 0.003 znači da svaka baza ima 0.3% vjerovatnoće da bude zamijenjena.
+SUBSTITUTION_RATES = [
+    0.0,
+    0.0005,
+    0.001,
+    0.002,
+    0.003,
+    0.004,
+    0.005,
+    0.008,
+    0.010,
+]
+
+# Gubitak cijelog oliga.
+# loss_rate = 0.1 znači da se 10% oliga nasumično izgubi prije dekodiranja.
+LOSS_RATES = [
+    0.0,
+    0.05,
+    0.10,
+    0.20,
+    0.30,
+    0.40,
+]
+
+# Kombinovani scenarij ne mora biti ogroman.
+# Ove tačke su dovoljne da pokažu kombinovani uticaj supstitucija i gubitka oliga.
+COMBINED_POINTS = [
+    (0.001, 0.10),
+    (0.002, 0.10),
+    (0.003, 0.10),
+    (0.003, 0.20),
+    (0.004, 0.10),
+    (0.005, 0.10),
+]
+
+# Ako želiš prvo brzo provjeriti da sve radi, stavi npr. MAX_IMAGES = 3.
+# Za finalni magistarski rezultat ostavi None da koristi svih 24 Kodak slika.
+# TODO vratiti na None MAX_IMAGES
+# MAX_IMAGES: int | None = None
+MAX_IMAGES: int | None = 3
+
+# ============================================================
+# 3. Reproducibilnost
+# ============================================================
+
+def set_reproducibility(seed: int = RANDOM_SEED) -> None:
+    """
+    Postavlja seed vrijednosti radi ponovljivosti eksperimenata.
+    """
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
+
+
+# ============================================================
+# 4. Serijalizacija CompressAI bitstreama
+# ============================================================
+
+"""
+Za DNA storage nije idealno koristiti pickle, jer pickle zavisi od Python
+okruženja. Zato ovdje pravimo jednostavan binarni format.
+
+Format:
+
+    MAGIC | header_len | header_json | raw_stream_bytes
+
+MAGIC:
+    4 bajta: b"CAI1"
+
+header_len:
+    8 bajtova unsigned integer, big-endian
+
+header_json:
+    JSON koji sadrži:
+        - codec name
+        - quality
+        - shape
+        - strukturu compressed["strings"]
+        - dužine pojedinačnih streamova
+
+raw_stream_bytes:
+    svi entropy-coded streamovi spojeni jedan za drugim
+
+Ovo je bolje za magistarski rad jer tačno znamo šta ulazi u DNA Fountain.
+"""
+
+SERIALIZATION_MAGIC = b"CAI1"
+
+
+def _replace_bytes_with_indices(obj: Any, streams: list[bytes]) -> Any:
+    """
+    Rekurzivno prolazi kroz strukturu i svaki bytes objekat zamjenjuje
+    indeksom u listi streamova.
+
+    CompressAI compressed["strings"] obično izgleda kao nested lista:
+        [[b"..."], [b"..."]]
+
+    Ova funkcija čuva tu strukturu, ali izdvaja stvarne bajtove.
+    """
+    if isinstance(obj, (bytes, bytearray)):
+        index = len(streams)
+        streams.append(bytes(obj))
+        return {"__bytes_index__": index}
+
+    if isinstance(obj, list):
+        return [
+            _replace_bytes_with_indices(item, streams)
+            for item in obj
+        ]
+
+    if isinstance(obj, tuple):
+        return {
+            "__tuple__": [
+                _replace_bytes_with_indices(item, streams)
+                for item in obj
+            ]
+        }
+
+    raise TypeError(f"Nepodržan tip u CompressAI strings strukturi: {type(obj)}")
+
+
+def _restore_bytes_from_indices(obj: Any, streams: list[bytes]) -> Any:
+    """
+    Inverzna funkcija od _replace_bytes_with_indices().
+    Vraća originalnu nested strukturu koju model.decompress() očekuje.
+    """
+    if isinstance(obj, dict) and "__bytes_index__" in obj:
+        return streams[obj["__bytes_index__"]]
+
+    if isinstance(obj, dict) and "__tuple__" in obj:
+        return tuple(
+            _restore_bytes_from_indices(item, streams)
+            for item in obj["__tuple__"]
+        )
+
+    if isinstance(obj, list):
+        return [
+            _restore_bytes_from_indices(item, streams)
+            for item in obj
+        ]
+
+    raise TypeError(f"Nepodržana struktura pri deserijalizaciji: {type(obj)}")
+
+
+def serialize_compressai_bitstream(
+    compressed: dict[str, Any],
+    codec_name: str,
+    quality: int,
+) -> bytes:
+    """
+    Serijalizuje CompressAI rezultat kompresije u jedan bajtovski niz.
+
+    Taj niz je ono što se šalje u DNA Fountain encoder.
+    """
+    streams: list[bytes] = []
+
+    structure = _replace_bytes_with_indices(
+        compressed["strings"],
+        streams
+    )
+
+    stream_lengths = [len(stream) for stream in streams]
+
+    header = {
+        "codec_name": codec_name,
+        "quality": quality,
+        "shape": list(compressed["shape"]),
+        "strings_structure": structure,
+        "stream_lengths": stream_lengths,
+        "num_streams": len(streams),
+    }
+
+    header_bytes = json.dumps(header, separators=(",", ":")).encode("utf-8")
+    header_len = len(header_bytes)
+
+    body = b"".join(streams)
+
+    return (
+        SERIALIZATION_MAGIC
+        + struct.pack(">Q", header_len)
+        + header_bytes
+        + body
+    )
+
+
+def deserialize_compressai_bitstream(data: bytes) -> dict[str, Any]:
+    """
+    Deserijalizuje bajtovski niz nazad u CompressAI format:
+
+        {
+            "strings": ...,
+            "shape": ...
+        }
+
+    Ako je bitstream korumpiran, funkcija baca izuzetak.
+    """
+    if len(data) < 12:
+        raise ValueError("Bitstream je prekratak.")
+
+    magic = data[:4]
+
+    if magic != SERIALIZATION_MAGIC:
+        raise ValueError("Neispravan magic header. Bitstream nije CAI1 format.")
+
+    header_len = struct.unpack(">Q", data[4:12])[0]
+
+    header_start = 12
+    header_end = header_start + header_len
+
+    if header_end > len(data):
+        raise ValueError("Header izlazi izvan granica bitstreama.")
+
+    header = json.loads(data[header_start:header_end].decode("utf-8"))
+
+    stream_lengths = header["stream_lengths"]
+    body = data[header_end:]
+
+    streams: list[bytes] = []
+    offset = 0
+
+    for length in stream_lengths:
+        end = offset + length
+
+        if end > len(body):
+            raise ValueError("Stream izlazi izvan granica bitstreama.")
+
+        streams.append(body[offset:end])
+        offset = end
+
+    if offset != len(body):
+        raise ValueError("Bitstream sadrži višak bajtova nakon streamova.")
+
+    strings = _restore_bytes_from_indices(
+        header["strings_structure"],
+        streams
+    )
+
+    return {
+        "strings": strings,
+        "shape": tuple(header["shape"]),
+        "codec_name": header["codec_name"],
+        "quality": header["quality"],
+    }
+
+
+# ============================================================
+# 5. Pomoćne funkcije za slike i metrike
+# ============================================================
+
+TO_TENSOR = transforms.ToTensor()
+
+
+def get_kodak_images() -> list[Path]:
+    """
+    Učitava listu Kodak PNG slika.
+    """
+    if not KODAK_DIR.exists():
+        raise FileNotFoundError(
+            f"Folder '{KODAK_DIR}' ne postoji. "
+            "Prvo pokreni 01_download_kodak.py."
+        )
+
+    images = sorted(KODAK_DIR.glob("*.png"))
+
+    if MAX_IMAGES is not None:
+        images = images[:MAX_IMAGES]
+
+    if not images:
+        raise FileNotFoundError("Nema PNG slika u Kodak folderu.")
+
+    print(f"Broj slika za eksperiment: {len(images)}")
+
+    return images
+
+
+def load_image_tensor(img_path: Path) -> tuple[Image.Image, torch.Tensor]:
+    """
+    Učitava sliku kao RGB PIL sliku i PyTorch tenzor.
+    """
+    img = Image.open(img_path).convert("RGB")
+    x = TO_TENSOR(img).unsqueeze(0).to(DEVICE)
+    return img, x
+
+
+def calc_psnr(original: torch.Tensor, reconstructed: torch.Tensor) -> float:
+    """
+    Računa PSNR za slike u opsegu [0, 1].
+    """
+    mse = torch.mean((original - reconstructed) ** 2).item()
+
+    if mse == 0:
+        return 100.0
+
+    return -10.0 * math.log10(mse)
+
+
+# ============================================================
+# 6. Simulacija DNA grešaka
+# ============================================================
+
+@dataclass
+class ErrorStats:
+    """
+    Statistika simuliranih grešaka prije DNA dekodiranja.
+    """
+    input_oligos: int
+    output_oligos: int
+
+    substitutions: int
+    substituted_oligos: int
+
+    lost_oligos: int
+
+
+def introduce_substitutions(
+    oligos: list[str],
+    sub_rate: float,
+    seed: int,
+) -> tuple[list[str], int, int]:
+    """
+    Simulira supstitucijske greške u DNA oligo-sekvencama.
+
+    sub_rate:
+        Vjerovatnoća supstitucije po pojedinačnoj bazi.
+
+    Za svaku bazu nezavisno biramo da li će biti zamijenjena.
+    Ako se zamjena desi, nova baza se bira iz preostale tri baze.
+
+    Vraća:
+        - listu oliga nakon supstitucija
+        - ukupan broj supstituisanih baza
+        - broj oliga koji su imali barem jednu supstituciju
+    """
+    if not (0.0 <= sub_rate <= 1.0):
+        raise ValueError("sub_rate mora biti u intervalu [0, 1].")
+
     rng = random.Random(seed)
-    result = []
+
+    mutated_oligos: list[str] = []
+    total_substitutions = 0
+    substituted_oligos = 0
+
     for oligo in oligos:
-        new = []
+        new_bases = []
+        changed = False
+
         for base in oligo:
             if rng.random() < sub_rate:
-                new.append(rng.choice([b for b in NUCLEOTIDES if b != base]))
+                alternatives = [b for b in NUCLEOTIDES if b != base]
+                new_bases.append(rng.choice(alternatives))
+                total_substitutions += 1
+                changed = True
             else:
-                new.append(base)
-        result.append(''.join(new))
-    return result
+                new_bases.append(base)
 
-def oligo_loss(oligos, loss_rate=0.0, seed=99):
+        if changed:
+            substituted_oligos += 1
+
+        mutated_oligos.append("".join(new_bases))
+
+    return mutated_oligos, total_substitutions, substituted_oligos
+
+
+def apply_oligo_loss(
+    oligos: list[str],
+    loss_rate: float,
+    seed: int,
+) -> tuple[list[str], int]:
+    """
+    Simulira gubitak cijelih oligo-sekvenci.
+
+    loss_rate:
+        Vjerovatnoća da se pojedinačni oligo izgubi prije dekodiranja.
+
+    Ovo modelira dropout / nedostupnost oliga nakon sinteze, pohrane
+    ili sekvenciranja.
+    """
+    if not (0.0 <= loss_rate <= 1.0):
+        raise ValueError("loss_rate mora biti u intervalu [0, 1].")
+
     rng = random.Random(seed)
-    return [o for o in oligos if rng.random() > loss_rate]
 
-def calc_psnr(a, b):
-    mse = ((a - b) ** 2).mean().item()
-    return 100.0 if mse == 0 else -10 * math.log10(mse)
+    kept: list[str] = []
+    lost = 0
 
-def full_pipeline(img_path, quality, sub_rate, oligo_loss_rate=0.0):
-    import pickle
-    model = mbt2018(quality=quality, pretrained=True).eval()
-    img = Image.open(img_path).convert("RGB")
-    x = transforms.ToTensor()(img).unsqueeze(0)
+    for oligo in oligos:
+        if rng.random() < loss_rate:
+            lost += 1
+        else:
+            kept.append(oligo)
 
-    with torch.no_grad():
-        out = model(x)
-    psnr_clean = calc_psnr(x, out["x_hat"].clamp(0, 1))
+    return kept, lost
 
-    with torch.no_grad():
-        compressed = model.compress(x)
-    compressed_bytes = pickle.dumps(compressed)
-    original_len = len(compressed_bytes)
 
-    #oligos, num_chunks = encode_to_dna(compressed_bytes, redundancy=2.0)
-    oligos, num_chunks = encode_to_dna(compressed_bytes, redundancy=3.0)
+def simulate_dna_channel(
+    oligos: list[str],
+    sub_rate: float,
+    loss_rate: float,
+    seed: int,
+) -> tuple[list[str], ErrorStats]:
+    """
+    Primjenjuje simulirani DNA kanal.
 
-    # Greške u DNA
-    oligos_err = introduce_errors(oligos, sub_rate=sub_rate, seed=42)
-    oligos_err = oligo_loss(oligos_err, loss_rate=oligo_loss_rate)
+    Redoslijed:
+        1. Supstitucije unutar oligo-sekvenci.
+        2. Gubitak cijelih oliga.
 
-    # Dekodiranje — checksum automatski odbacuje koruptirane oligo-e
-    recovered_bytes = decode_from_dna(oligos_err, num_chunks)
+    Redoslijed je metodološki prihvatljiv za simulaciju jer se checksum
+    validacija dešava tek nakon prijema sekvenci.
+    """
+    after_sub, substitutions, substituted_oligos = introduce_substitutions(
+        oligos,
+        sub_rate=sub_rate,
+        seed=seed,
+    )
+
+    after_loss, lost_oligos = apply_oligo_loss(
+        after_sub,
+        loss_rate=loss_rate,
+        seed=seed + 10_000,
+    )
+
+    stats = ErrorStats(
+        input_oligos=len(oligos),
+        output_oligos=len(after_loss),
+        substitutions=substitutions,
+        substituted_oligos=substituted_oligos,
+        lost_oligos=lost_oligos,
+    )
+
+    return after_loss, stats
+
+
+# ============================================================
+# 7. Priprema CompressAI modela i komprimiranih slika
+# ============================================================
+
+def build_model() -> torch.nn.Module:
+    """
+    Učitava Minnen2018 pretrained model i priprema ga za compress/decompress.
+    """
+    model = mbt2018(quality=QUALITY, pretrained=True)
+    model = model.to(DEVICE).eval()
 
     try:
-        recovered_data = pickle.loads(recovered_bytes[:original_len])
-        with torch.no_grad():
-            x_hat_err = model.decompress(
-                recovered_data['strings'],
-                recovered_data['shape']
-            )['x_hat'].clamp(0, 1)
-        psnr_err = calc_psnr(x, x_hat_err)
-    except Exception as e:
-        print(f"    Fail ({sub_rate:.3f}): {e}")
-        psnr_err = 0.0
+        model.update(force=True)
+    except TypeError:
+        model.update()
 
-    return psnr_clean, psnr_err
+    return model
+
+
+@dataclass
+class PreparedImage:
+    """
+    Svi podaci koji su potrebni da se jedna slika više puta testira
+    kroz DNA kanal bez ponovnog pokretanja AI kompresije.
+    """
+    image_name: str
+    width: int
+    height: int
+    num_pixels: int
+
+    x_original: torch.Tensor
+
+    compressed_bytes: bytes
+    compressed_sha256: str
+    compressed_len: int
+
+    psnr_clean: float
+
+    codec_name: str
+    quality: int
+
+
+@dataclass
+class PreparedDNA:
+    """
+    DNA kodiranje jedne komprimirane slike za određenu redundanciju.
+    """
+    image: PreparedImage
+    redundancy: float
+    oligos: list[str]
+    metadata: Any
+
+
+def prepare_images(model: torch.nn.Module, image_paths: list[Path]) -> list[PreparedImage]:
+    """
+    Komprimira svaku Kodak sliku samo jednom.
+
+    Time se ubrzava eksperiment jer kasnije za različite sub_rate/loss_rate
+    vrijednosti ponavljamo samo DNA kanal i dekodiranje, a ne i AI kompresiju.
+    """
+    prepared: list[PreparedImage] = []
+
+    print("\n" + "=" * 70)
+    print("Priprema Minnen2018 komprimiranih bitstreamova")
+    print("=" * 70)
+
+    for idx, img_path in enumerate(image_paths, start=1):
+        print(f"[{idx}/{len(image_paths)}] {img_path.name}")
+
+        img, x = load_image_tensor(img_path)
+        width, height = img.size
+        num_pixels = width * height
+
+        with torch.no_grad():
+            compressed = model.compress(x)
+
+        compressed_bytes = serialize_compressai_bitstream(
+            compressed,
+            codec_name=MODEL_NAME,
+            quality=QUALITY,
+        )
+
+        compressed_sha256 = hashlib.sha256(compressed_bytes).hexdigest()
+
+        # Provjera da custom serijalizacija zaista omogućava rekonstrukciju.
+        recovered_compressed = deserialize_compressai_bitstream(compressed_bytes)
+
+        with torch.no_grad():
+            x_hat_clean = model.decompress(
+                recovered_compressed["strings"],
+                recovered_compressed["shape"],
+            )["x_hat"].clamp(0, 1)
+
+        psnr_clean = calc_psnr(x, x_hat_clean)
+
+        prepared.append(
+            PreparedImage(
+                image_name=img_path.name,
+                width=width,
+                height=height,
+                num_pixels=num_pixels,
+
+                x_original=x.detach().cpu(),
+
+                compressed_bytes=compressed_bytes,
+                compressed_sha256=compressed_sha256,
+                compressed_len=len(compressed_bytes),
+
+                psnr_clean=psnr_clean,
+
+                codec_name=MODEL_NAME,
+                quality=QUALITY,
+            )
+        )
+
+        print(
+            f"    compressed={len(compressed_bytes)} B | "
+            f"PSNR_clean={psnr_clean:.2f} dB"
+        )
+
+    return prepared
+
+
+def prepare_dna_for_images(
+    prepared_images: list[PreparedImage],
+    redundancies: list[float],
+) -> list[PreparedDNA]:
+    """
+    DNA Fountain enkodiranje za svaku sliku i svaku redundanciju.
+    """
+    prepared_dna: list[PreparedDNA] = []
+
+    print("\n" + "=" * 70)
+    print("DNA Fountain enkodiranje komprimiranih bitstreamova")
+    print("=" * 70)
+
+    for image in prepared_images:
+        for redundancy in redundancies:
+            print(f"{image.image_name} | redundancy={redundancy:.1f}x")
+
+            oligos, metadata = encode_to_dna(
+                image.compressed_bytes,
+                redundancy=redundancy,
+                verbose=False,
+            )
+
+            prepared_dna.append(
+                PreparedDNA(
+                    image=image,
+                    redundancy=redundancy,
+                    oligos=oligos,
+                    metadata=metadata,
+                )
+            )
+
+            acceptance_rate = metadata.generated_oligos / metadata.attempted_seeds
+
+            print(
+                f"    chunks={metadata.num_chunks} | "
+                f"oligos={metadata.generated_oligos} | "
+                f"attempts={metadata.attempted_seeds} | "
+                f"acceptance={acceptance_rate:.3f}"
+            )
+
+    return prepared_dna
+
+
+# ============================================================
+# 8. Definicija eksperimentalnih scenarija
+# ============================================================
+
+@dataclass(frozen=True)
+class Scenario:
+    """
+    Jedan eksperimentalni scenario.
+    """
+    name: str
+    sub_rates: list[float]
+    loss_rates: list[float]
+    redundancies: list[float]
+
+
+def build_scenarios() -> list[tuple[str, float, float, float]]:
+    """
+    Vraća listu konkretnih kombinacija:
+        scenario_name, redundancy, sub_rate, loss_rate
+
+    Scenariji:
+        1. substitution_only:
+            Mijenja se stopa supstitucija, loss_rate=0.
+
+        2. loss_only:
+            Mijenja se stopa gubitka oliga, sub_rate=0.
+
+        3. combined:
+            Testira nekoliko kombinacija supstitucija i gubitka oliga.
+    """
+    combinations: list[tuple[str, float, float, float]] = []
+
+    for redundancy in REDUNDANCIES:
+        for sub_rate in SUBSTITUTION_RATES:
+            combinations.append(
+                ("substitution_only", redundancy, sub_rate, 0.0)
+            )
+
+    for redundancy in REDUNDANCIES:
+        for loss_rate in LOSS_RATES:
+            combinations.append(
+                ("loss_only", redundancy, 0.0, loss_rate)
+            )
+
+    for redundancy in REDUNDANCIES:
+        for sub_rate, loss_rate in COMBINED_POINTS:
+            combinations.append(
+                ("combined", redundancy, sub_rate, loss_rate)
+            )
+
+    return combinations
+
+
+# ============================================================
+# 9. Jedan eksperimentalni prolaz
+# ============================================================
+
+def run_single_trial(
+    model: torch.nn.Module,
+    prepared_dna: PreparedDNA,
+    scenario_name: str,
+    sub_rate: float,
+    loss_rate: float,
+    run_seed: int,
+) -> dict[str, Any]:
+    """
+    Izvršava jedan Monte Carlo prolaz za jednu sliku i jedan skup parametara.
+
+    Koraci:
+        1. Uzimaju se već generisani DNA oligi.
+        2. Simulira se DNA kanal: supstitucije + gubitak oliga.
+        3. Dekoder odbacuje korumpirane olige kroz CRC-16.
+        4. DNA Fountain pokušava rekonstruisati kompletan bitstream.
+        5. SHA-256 potvrđuje da je rekonstruisani bitstream identičan.
+        6. Ako je uspješno, CompressAI dekoder rekonstruiše sliku.
+        7. Računa se PSNR rekonstruisane slike.
+    """
+    image = prepared_dna.image
+    metadata = prepared_dna.metadata
+
+    start_time = time.perf_counter()
+
+    errored_oligos, error_stats = simulate_dna_channel(
+        prepared_dna.oligos,
+        sub_rate=sub_rate,
+        loss_rate=loss_rate,
+        seed=run_seed,
+    )
+
+    decode_result = decode_from_dna(
+        errored_oligos,
+        metadata,
+        verbose=False,
+    )
+
+    dna_decode_success = decode_result.success
+    decompress_success = False
+    end_to_end_success = False
+
+    psnr_recovered = np.nan
+    degradation_db = np.nan
+    error_message = ""
+
+    if dna_decode_success and decode_result.data is not None:
+        try:
+            recovered_hash = hashlib.sha256(decode_result.data).hexdigest()
+
+            if recovered_hash != image.compressed_sha256:
+                raise ValueError("SHA-256 hash rekonstruisanog bitstreama nije ispravan.")
+
+            recovered_compressed = deserialize_compressai_bitstream(decode_result.data)
+
+            with torch.no_grad():
+                x_hat = model.decompress(
+                    recovered_compressed["strings"],
+                    recovered_compressed["shape"],
+                )["x_hat"].clamp(0, 1)
+
+            x_original = image.x_original.to(DEVICE)
+            psnr_recovered = calc_psnr(x_original, x_hat)
+
+            degradation_db = image.psnr_clean - psnr_recovered
+            decompress_success = True
+            end_to_end_success = True
+
+        except Exception as exc:
+            error_message = str(exc)
+
+    total_time = time.perf_counter() - start_time
+
+    decode_stats = decode_result.stats
+
+    survival_theory = theoretical_oligo_survival_probability(
+        sub_rate=sub_rate,
+        oligo_bases=OLIGO_BASES,
+    )
+
+    expected_valid_without_loss = metadata.generated_oligos * survival_theory
+    expected_valid_with_loss = expected_valid_without_loss * (1.0 - loss_rate)
+
+    acceptance_rate = metadata.generated_oligos / metadata.attempted_seeds
+
+    return {
+        "scenario": scenario_name,
+        "image": image.image_name,
+        "quality": image.quality,
+        "codec": image.codec_name,
+
+        "redundancy": prepared_dna.redundancy,
+        "sub_rate": sub_rate,
+        "sub_rate_pct": sub_rate * 100.0,
+        "loss_rate": loss_rate,
+        "loss_rate_pct": loss_rate * 100.0,
+        "run_seed": run_seed,
+
+        # Kompresijski dio
+        "width": image.width,
+        "height": image.height,
+        "num_pixels": image.num_pixels,
+        "compressed_bytes": image.compressed_len,
+        "compressed_bpp_serialized": (image.compressed_len * 8.0) / image.num_pixels,
+        "psnr_clean": image.psnr_clean,
+
+        # DNA encoding metadata
+        "payload_bytes": PAYLOAD_BYTES,
+        "num_chunks": metadata.num_chunks,
+        "generated_oligos": metadata.generated_oligos,
+        "target_oligos": metadata.target_oligos,
+        "attempted_seeds": metadata.attempted_seeds,
+        "dna_acceptance_rate": acceptance_rate,
+        "rejected_gc": metadata.rejected_gc,
+        "rejected_homopolymer": metadata.rejected_homopolymer,
+
+        # Simulirane greške
+        "input_oligos": error_stats.input_oligos,
+        "oligos_after_loss": error_stats.output_oligos,
+        "lost_oligos": error_stats.lost_oligos,
+        "substitutions": error_stats.substitutions,
+        "substituted_oligos": error_stats.substituted_oligos,
+
+        # Teorijsko očekivanje validnih oliga bez greške
+        "theoretical_oligo_survival": survival_theory,
+        "expected_valid_without_loss": expected_valid_without_loss,
+        "expected_valid_with_loss": expected_valid_with_loss,
+
+        # DNA decoding stats
+        "valid_oligos": decode_stats.valid_oligos,
+        "discarded_checksum": decode_stats.discarded_checksum,
+        "discarded_length": decode_stats.discarded_length,
+        "discarded_invalid_base": decode_stats.discarded_invalid_base,
+        "decoded_chunks": decode_stats.decoded_chunks,
+        "decode_iterations": decode_stats.iterations,
+        "success_before_hash": decode_stats.success_before_hash,
+        "bitstream_hash_ok": decode_stats.hash_ok,
+
+        # End-to-end status
+        "dna_decode_success": dna_decode_success,
+        "decompress_success": decompress_success,
+        "end_to_end_success": end_to_end_success,
+
+        # Kvalitet slike nakon uspješne rekonstrukcije
+        "psnr_recovered": psnr_recovered,
+        "degradation_db": degradation_db,
+
+        # Vrijeme i poruke
+        "trial_time_sec": total_time,
+        "error_message": error_message,
+    }
+
+
+# ============================================================
+# 10. Agregacija rezultata
+# ============================================================
+
+def summarize_results(per_run_df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Agregira rezultate po scenariju, redundanciji, sub_rate i loss_rate.
+
+    success_rate je stvarna stopa uspješnosti:
+        broj uspješnih end-to-end rekonstrukcija / broj pokušaja
+    """
+    grouped = per_run_df.groupby(
+        ["scenario", "redundancy", "sub_rate", "sub_rate_pct", "loss_rate", "loss_rate_pct"],
+        as_index=False,
+    )
+
+    summary = grouped.agg(
+        n_trials=("end_to_end_success", "count"),
+        successes=("end_to_end_success", "sum"),
+        success_rate=("end_to_end_success", "mean"),
+
+        psnr_clean_mean=("psnr_clean", "mean"),
+        psnr_recovered_mean=("psnr_recovered", "mean"),
+        degradation_db_mean=("degradation_db", "mean"),
+
+        compressed_bytes_mean=("compressed_bytes", "mean"),
+        compressed_bpp_serialized_mean=("compressed_bpp_serialized", "mean"),
+
+        num_chunks_mean=("num_chunks", "mean"),
+        generated_oligos_mean=("generated_oligos", "mean"),
+        attempted_seeds_mean=("attempted_seeds", "mean"),
+        dna_acceptance_rate_mean=("dna_acceptance_rate", "mean"),
+
+        oligos_after_loss_mean=("oligos_after_loss", "mean"),
+        lost_oligos_mean=("lost_oligos", "mean"),
+        substitutions_mean=("substitutions", "mean"),
+        substituted_oligos_mean=("substituted_oligos", "mean"),
+
+        valid_oligos_mean=("valid_oligos", "mean"),
+        discarded_checksum_mean=("discarded_checksum", "mean"),
+        decoded_chunks_mean=("decoded_chunks", "mean"),
+
+        theoretical_oligo_survival_mean=("theoretical_oligo_survival", "mean"),
+        expected_valid_with_loss_mean=("expected_valid_with_loss", "mean"),
+
+        trial_time_sec_mean=("trial_time_sec", "mean"),
+    )
+
+    numeric_cols = summary.select_dtypes(include=[np.number]).columns
+    summary[numeric_cols] = summary[numeric_cols].round(6)
+
+    return summary.sort_values(
+        ["scenario", "redundancy", "sub_rate", "loss_rate"]
+    )
+
+
+def create_legacy_error_csv(summary_df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Pravi kompatibilni CSV za starije plotting skripte.
+
+    Uzima samo:
+        scenario = substitution_only
+        redundancy = 3.0
+        loss_rate = 0.0
+
+    Kolone su slične starom error_simulation.csv, ali sada su metodološki bolje:
+        - success_rate je stvarna stopa uspješnosti
+        - psnr_err je prosječni PSNR samo za uspješne rekonstrukcije
+    """
+    legacy = summary_df[
+        (summary_df["scenario"] == "substitution_only")
+        & (summary_df["redundancy"] == 3.0)
+        & (summary_df["loss_rate"] == 0.0)
+    ].copy()
+
+    legacy = legacy.rename(columns={
+        "psnr_recovered_mean": "psnr_err",
+        "degradation_db_mean": "degradacija_db",
+    })
+
+    columns = [
+        "sub_rate",
+        "success_rate",
+        "psnr_clean_mean",
+        "psnr_err",
+        "degradacija_db",
+        "valid_oligos_mean",
+        "discarded_checksum_mean",
+        "decoded_chunks_mean",
+        "expected_valid_with_loss_mean",
+    ]
+
+    return legacy[columns]
+
+
+# ============================================================
+# 11. Glavni program
+# ============================================================
+
+def main() -> None:
+    set_reproducibility()
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    print("=" * 70)
+    print("DNA error simulation za AI kompresiju i DNA Fountain storage")
+    print("=" * 70)
+    print(f"Device: {DEVICE}")
+    print(f"Model: {MODEL_NAME}, quality={QUALITY}")
+    print(f"Redundancies: {REDUNDANCIES}")
+    print(f"N_RUNS: {N_RUNS}")
+    print(f"Kodak folder: {KODAK_DIR}")
+    print(f"Results folder: {RESULTS_DIR}")
+    print("=" * 70)
+
+    image_paths = get_kodak_images()
+
+    model = build_model()
+
+    prepared_images = prepare_images(model, image_paths)
+    prepared_dna_all = prepare_dna_for_images(prepared_images, REDUNDANCIES)
+
+    # Mapa da brzo pronađemo DNA zapis za datu sliku i redundanciju.
+    dna_by_key: dict[tuple[str, float], PreparedDNA] = {
+        (item.image.image_name, item.redundancy): item
+        for item in prepared_dna_all
+    }
+
+    scenario_combinations = build_scenarios()
+
+    total_trials = (
+        len(image_paths)
+        * len(scenario_combinations)
+        * len(RUN_SEEDS)
+    )
+
+    print("\n" + "=" * 70)
+    print("Pokretanje Monte Carlo simulacije DNA grešaka")
+    print("=" * 70)
+    print(f"Ukupan broj trialova: {total_trials}")
+    print("=" * 70)
+
+    rows: list[dict[str, Any]] = []
+    trial_counter = 0
+
+    for scenario_name, redundancy, sub_rate, loss_rate in scenario_combinations:
+        print(
+            f"\nScenario={scenario_name} | "
+            f"redundancy={redundancy:.1f}x | "
+            f"sub_rate={sub_rate:.4f} | "
+            f"loss_rate={loss_rate:.2f}"
+        )
+
+        scenario_successes = 0
+        scenario_trials = 0
+
+        for img_path in image_paths:
+            prepared_dna = dna_by_key[(img_path.name, redundancy)]
+
+            for run_seed in RUN_SEEDS:
+                trial_counter += 1
+                scenario_trials += 1
+
+                row = run_single_trial(
+                    model=model,
+                    prepared_dna=prepared_dna,
+                    scenario_name=scenario_name,
+                    sub_rate=sub_rate,
+                    loss_rate=loss_rate,
+                    run_seed=run_seed,
+                )
+
+                rows.append(row)
+
+                if row["end_to_end_success"]:
+                    scenario_successes += 1
+
+                if trial_counter % 50 == 0:
+                    print(
+                        f"  Progress {trial_counter}/{total_trials} | "
+                        f"last success={row['end_to_end_success']} | "
+                        f"valid={row['valid_oligos']} | "
+                        f"decoded={row['decoded_chunks']}/{row['num_chunks']}"
+                    )
+
+        print(
+            f"  Scenario success rate: "
+            f"{scenario_successes}/{scenario_trials} = "
+            f"{scenario_successes / scenario_trials:.3f}"
+        )
+
+    per_run_df = pd.DataFrame(rows)
+
+    per_run_path = RESULTS_DIR / "error_simulation_per_run.csv"
+    per_run_df.to_csv(per_run_path, index=False)
+
+    summary_df = summarize_results(per_run_df)
+
+    summary_path = RESULTS_DIR / "error_simulation_summary.csv"
+    summary_df.to_csv(summary_path, index=False)
+
+    legacy_df = create_legacy_error_csv(summary_df)
+
+    legacy_path = RESULTS_DIR / "error_simulation.csv"
+    legacy_df.to_csv(legacy_path, index=False)
+
+    print("\n" + "=" * 70)
+    print("Gotovo.")
+    print(f"Detaljni rezultati: {per_run_path}")
+    print(f"Agregirani rezultati: {summary_path}")
+    print(f"Kompatibilni CSV: {legacy_path}")
+    print("=" * 70)
+
+    print("\nSažetak substitution_only, redundancy=3.0:")
+    print(legacy_df.to_string(index=False))
+
 
 if __name__ == "__main__":
-    images = sorted([
-        os.path.join("kodak", f)
-        for f in os.listdir("kodak") if f.endswith(".png")
-    ])[:5]
-
-    #SUBSTITUTION_RATES = [0.0, 0.001, 0.005, 0.01, 0.02]
-    SUBSTITUTION_RATES = [0.0, 0.0005, 0.001, 0.002, 0.003, 0.005, 0.008, 0.01, 0.02]
-    QUALITY = 3
-
-    results = []
-    print(f"{'Rate':>6}  {'PSNR_clean':>10}  {'PSNR_err':>10}  {'Degradacija':>12}")
-    print("-" * 45)
-
-    for sub_rate in SUBSTITUTION_RATES:
-        psnr_clean_list, psnr_err_list = [], []
-        for img_path in images:
-            clean, err = full_pipeline(img_path, QUALITY, sub_rate)
-            psnr_clean_list.append(clean)
-            psnr_err_list.append(err)
-
-        avg_clean = np.nanmean(psnr_clean_list)
-        avg_err = np.nanmean(psnr_err_list)
-        degradacija = avg_clean - avg_err
-        print(f"{sub_rate:>6.3f}  {avg_clean:>10.2f}  {avg_err:>10.2f}  {degradacija:>10.2f} dB")
-
-        results.append({
-            "sub_rate": sub_rate,
-            "psnr_clean": round(avg_clean, 4),
-            "psnr_err":   round(avg_err, 4),
-            "degradacija_db": round(degradacija, 4)
-        })
-
-    os.makedirs("results", exist_ok=True)
-    pd.DataFrame(results).to_csv("results/error_simulation.csv", index=False)
-    print("\nRezultati snimljeni: results/error_simulation.csv")
+    main()

@@ -1,0 +1,433 @@
+koder,display_name,codec_type,image,quality,width,height,num_pixels,psnr_db,ms_ssim,bpp_estimated,bpp_actual,bpp,compressed_bytes,num_streams,compressed_shape,forward_time_sec,encode_time_sec,decode_time_sec,jpeg_optimize,jpeg_subsampling
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim01.png,1,768,512,393216,25.342371,0.915947,0.203753,0.203857,0.203857,10020,2,"torch.Size([8, 12])",0.760329,0.269623,0.321622,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim02.png,1,768,512,393216,29.017467,0.886107,0.088528,0.08846,0.08846,4348,2,"torch.Size([8, 12])",0.576443,0.231721,0.317229,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim03.png,1,768,512,393216,30.204509,0.93876,0.077118,0.077311,0.077311,3800,2,"torch.Size([8, 12])",0.479939,0.233765,0.312862,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim04.png,1,512,768,393216,28.968742,0.901081,0.092856,0.093018,0.093018,4572,2,"torch.Size([12, 8])",0.622411,0.225572,0.314683,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim05.png,1,768,512,393216,24.812007,0.927036,0.239022,0.239421,0.239421,11768,2,"torch.Size([8, 12])",0.476983,0.221715,0.312452,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim06.png,1,768,512,393216,26.251205,0.895506,0.146592,0.146729,0.146729,7212,2,"torch.Size([8, 12])",0.488039,0.217617,0.325619,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim07.png,1,768,512,393216,29.040103,0.95464,0.121678,0.121745,0.121745,5984,2,"torch.Size([8, 12])",0.485875,0.221254,0.312596,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim08.png,1,768,512,393216,24.212993,0.939878,0.258752,0.258138,0.258138,12688,2,"torch.Size([8, 12])",0.490743,0.227099,0.314951,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim09.png,1,512,768,393216,29.743108,0.951683,0.092617,0.092773,0.092773,4560,2,"torch.Size([12, 8])",0.48236,0.218705,0.315214,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim10.png,1,512,768,393216,29.30677,0.934901,0.099485,0.099609,0.099609,4896,2,"torch.Size([12, 8])",0.477145,0.220773,0.310049,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim11.png,1,768,512,393216,27.186278,0.901727,0.123066,0.123698,0.123698,6080,2,"torch.Size([8, 12])",0.485965,0.22067,0.316377,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim12.png,1,768,512,393216,30.054576,0.911803,0.085917,0.085693,0.085693,4212,2,"torch.Size([8, 12])",0.611741,0.265885,0.317559,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim13.png,1,768,512,393216,22.720297,0.878269,0.232433,0.23291,0.23291,11448,2,"torch.Size([8, 12])",0.493211,0.238323,0.316855,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim14.png,1,768,512,393216,25.952034,0.897588,0.159485,0.159831,0.159831,7856,2,"torch.Size([8, 12])",0.495586,0.229286,0.351861,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim15.png,1,768,512,393216,29.017304,0.92934,0.091403,0.091553,0.091553,4500,2,"torch.Size([8, 12])",0.510281,0.239509,0.39525,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim16.png,1,768,512,393216,28.298822,0.898106,0.08144,0.081624,0.081624,4012,2,"torch.Size([8, 12])",0.502273,0.221921,0.381833,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim17.png,1,512,768,393216,28.895174,0.932182,0.096179,0.096517,0.096517,4744,2,"torch.Size([12, 8])",0.519615,0.236349,0.312126,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim18.png,1,512,768,393216,25.475032,0.894923,0.156894,0.157471,0.157471,7740,2,"torch.Size([12, 8])",0.491294,0.224026,0.319844,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim19.png,1,512,768,393216,27.789155,0.906489,0.112125,0.111979,0.111979,5504,2,"torch.Size([12, 8])",0.489372,0.221511,0.311752,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim20.png,1,768,512,393216,29.543186,0.94838,0.090887,0.09082,0.09082,4464,2,"torch.Size([8, 12])",0.485235,0.222382,0.322453,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim21.png,1,768,512,393216,26.877976,0.936926,0.139772,0.140218,0.140218,6892,2,"torch.Size([8, 12])",0.614796,0.293587,0.3249,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim22.png,1,768,512,393216,27.459985,0.879422,0.112773,0.112874,0.112874,5548,2,"torch.Size([8, 12])",0.485322,0.226066,0.309198,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim23.png,1,768,512,393216,30.804598,0.944162,0.079456,0.079753,0.079753,3920,2,"torch.Size([8, 12])",0.483315,0.216674,0.314605,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim24.png,1,768,512,393216,24.983189,0.911956,0.164553,0.165039,0.165039,8112,2,"torch.Size([8, 12])",0.484975,0.218124,0.314568,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim01.png,2,768,512,393216,26.881338,0.94561,0.335507,0.335693,0.335693,16500,2,"torch.Size([8, 12])",0.509951,0.282314,0.412995,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim02.png,2,768,512,393216,30.376195,0.908601,0.137064,0.136312,0.136312,6700,2,"torch.Size([8, 12])",0.515516,0.25359,0.328695,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim03.png,2,768,512,393216,31.760319,0.955206,0.116782,0.117025,0.117025,5752,2,"torch.Size([8, 12])",0.607649,0.243705,0.326483,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim04.png,2,512,768,393216,30.363167,0.92741,0.143916,0.144206,0.144206,7088,2,"torch.Size([12, 8])",0.503236,0.239231,0.340463,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim05.png,2,768,512,393216,26.793429,0.954528,0.382189,0.382975,0.382975,18824,2,"torch.Size([8, 12])",0.645816,0.336111,0.341738,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim06.png,2,768,512,393216,27.880563,0.93019,0.240725,0.240885,0.240885,11840,2,"torch.Size([8, 12])",0.528921,0.226,0.393249,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim07.png,2,768,512,393216,30.943933,0.969354,0.178622,0.178955,0.178955,8796,2,"torch.Size([8, 12])",0.492527,0.225751,0.313606,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim08.png,2,768,512,393216,26.1183,0.960242,0.406056,0.404785,0.404785,19896,2,"torch.Size([8, 12])",0.488022,0.225479,0.351372,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim09.png,2,512,768,393216,31.533028,0.965615,0.135146,0.135661,0.135661,6668,2,"torch.Size([12, 8])",0.575251,0.28798,0.315067,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim10.png,2,512,768,393216,31.200326,0.952627,0.147418,0.147542,0.147542,7252,2,"torch.Size([12, 8])",0.494983,0.229886,0.408817,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim11.png,2,768,512,393216,28.73089,0.928522,0.201603,0.202067,0.202067,9932,2,"torch.Size([8, 12])",0.607979,0.275315,0.387651,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim12.png,2,768,512,393216,31.33562,0.930229,0.120448,0.120931,0.120931,5944,2,"torch.Size([8, 12])",0.516899,0.238628,0.331765,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim13.png,2,768,512,393216,24.381469,0.925014,0.408893,0.409424,0.409424,20124,2,"torch.Size([8, 12])",0.649756,0.282495,0.426185,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim14.png,2,768,512,393216,27.594793,0.931688,0.258552,0.258789,0.258789,12720,2,"torch.Size([8, 12])",0.599797,0.235851,0.318945,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim15.png,2,768,512,393216,30.425565,0.944641,0.138285,0.138509,0.138509,6808,2,"torch.Size([8, 12])",0.496953,0.247119,0.319923,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim16.png,2,768,512,393216,29.845938,0.930367,0.139094,0.139404,0.139404,6852,2,"torch.Size([8, 12])",0.493486,0.239281,0.320684,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim17.png,2,512,768,393216,30.520095,0.951888,0.147055,0.147542,0.147542,7252,2,"torch.Size([12, 8])",0.512158,0.237165,0.369895,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim18.png,2,512,768,393216,27.106864,0.932972,0.26609,0.266439,0.266439,13096,2,"torch.Size([12, 8])",0.488097,0.222472,0.316468,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim19.png,2,512,768,393216,29.166277,0.932399,0.174046,0.173991,0.173991,8552,2,"torch.Size([12, 8])",0.489777,0.218581,0.31213,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim20.png,2,768,512,393216,31.071597,0.961735,0.134086,0.134115,0.134115,6592,2,"torch.Size([8, 12])",0.484961,0.221462,0.312373,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim21.png,2,768,512,393216,28.596789,0.955399,0.223659,0.224121,0.224121,11016,2,"torch.Size([8, 12])",0.501725,0.244952,0.34453,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim22.png,2,768,512,393216,28.82886,0.915103,0.188192,0.188151,0.188151,9248,2,"torch.Size([8, 12])",0.586018,0.2493,0.350104,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim23.png,2,768,512,393216,32.495859,0.957617,0.111111,0.111247,0.111247,5468,2,"torch.Size([8, 12])",0.519297,0.225179,0.317527,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim24.png,2,768,512,393216,26.769494,0.94253,0.274439,0.274658,0.274658,13500,2,"torch.Size([8, 12])",0.492525,0.223255,0.328482,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim01.png,3,768,512,393216,28.695193,0.966873,0.526586,0.527751,0.527751,25940,2,"torch.Size([8, 12])",0.543801,0.277289,0.448985,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim02.png,3,768,512,393216,31.644727,0.932186,0.206755,0.206462,0.206462,10148,2,"torch.Size([8, 12])",0.541001,0.237259,0.317502,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim03.png,3,768,512,393216,33.621408,0.96739,0.177051,0.177327,0.177327,8716,2,"torch.Size([8, 12])",0.476452,0.226254,0.429107,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim04.png,3,512,768,393216,31.909808,0.94965,0.218332,0.218587,0.218587,10744,2,"torch.Size([12, 8])",0.62563,0.224135,0.32447,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim05.png,3,768,512,393216,28.926229,0.972391,0.571129,0.572103,0.572103,28120,2,"torch.Size([8, 12])",0.613724,0.23222,0.332397,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim06.png,3,768,512,393216,29.871759,0.955836,0.3776,0.37793,0.37793,18576,2,"torch.Size([8, 12])",0.495888,0.230042,0.319251,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim07.png,3,768,512,393216,32.97148,0.980042,0.254164,0.25472,0.25472,12520,2,"torch.Size([8, 12])",0.489894,0.21782,0.333267,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim08.png,3,768,512,393216,28.16894,0.974149,0.596239,0.595622,0.595622,29276,2,"torch.Size([8, 12])",0.487438,0.224776,0.362146,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim09.png,3,512,768,393216,33.325357,0.975151,0.194402,0.194661,0.194661,9568,2,"torch.Size([12, 8])",0.529084,0.341902,0.37087,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim10.png,3,512,768,393216,32.963574,0.967286,0.20977,0.20988,0.20988,10316,2,"torch.Size([12, 8])",0.49583,0.25774,0.403392,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim11.png,3,768,512,393216,30.434635,0.952545,0.314196,0.314453,0.314453,15456,2,"torch.Size([8, 12])",0.648791,0.276198,0.32464,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim12.png,3,768,512,393216,32.899358,0.949469,0.181305,0.181478,0.181478,8920,2,"torch.Size([8, 12])",0.647156,0.290988,0.438428,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim13.png,3,768,512,393216,26.38434,0.957228,0.669543,0.67098,0.67098,32980,2,"torch.Size([8, 12])",0.849311,0.239876,0.366634,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim14.png,3,768,512,393216,29.413914,0.956187,0.400468,0.401204,0.401204,19720,2,"torch.Size([8, 12])",0.546157,0.243795,0.425033,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim15.png,3,768,512,393216,31.952957,0.958879,0.209652,0.209798,0.209798,10312,2,"torch.Size([8, 12])",0.553127,0.228694,0.408586,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim16.png,3,768,512,393216,31.670417,0.953671,0.221537,0.222005,0.222005,10912,2,"torch.Size([8, 12])",0.518392,0.259428,0.413148,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim17.png,3,512,768,393216,32.249362,0.965722,0.22132,0.221842,0.221842,10904,2,"torch.Size([12, 8])",0.602534,0.283037,0.366438,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim18.png,3,512,768,393216,28.971108,0.956594,0.415217,0.41569,0.41569,20432,2,"torch.Size([12, 8])",0.717782,0.228438,0.342422,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim19.png,3,512,768,393216,30.921346,0.954966,0.274198,0.273844,0.273844,13460,2,"torch.Size([12, 8])",0.697151,0.28142,0.327964,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim20.png,3,768,512,393216,32.553589,0.973263,0.201372,0.201416,0.201416,9900,2,"torch.Size([8, 12])",0.60169,0.224406,0.347895,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim21.png,3,768,512,393216,30.450741,0.9692,0.34059,0.341553,0.341553,16788,2,"torch.Size([8, 12])",0.504433,0.238163,0.327466,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim22.png,3,768,512,393216,30.385087,0.942993,0.301463,0.301921,0.301921,14840,2,"torch.Size([8, 12])",0.655973,0.232743,0.326876,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim23.png,3,768,512,393216,34.196359,0.969162,0.157471,0.157715,0.157715,7752,2,"torch.Size([8, 12])",0.518409,0.222861,0.323026,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim24.png,3,768,512,393216,28.750432,0.964526,0.427324,0.427653,0.427653,21020,2,"torch.Size([8, 12])",0.556074,0.227064,0.344559,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim01.png,4,768,512,393216,30.781816,0.980312,0.800387,0.802002,0.802002,39420,2,"torch.Size([8, 12])",0.522684,0.23597,0.346561,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim02.png,4,768,512,393216,33.167733,0.953494,0.331551,0.331055,0.331055,16272,2,"torch.Size([8, 12])",0.503599,0.225128,0.330711,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim03.png,4,768,512,393216,35.392122,0.977639,0.263502,0.263835,0.263835,12968,2,"torch.Size([8, 12])",0.506453,0.234099,0.326742,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim04.png,4,512,768,393216,33.513018,0.96649,0.333809,0.334635,0.334635,16448,2,"torch.Size([12, 8])",0.500191,0.247357,0.321836,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim05.png,4,768,512,393216,31.049442,0.983394,0.809471,0.810465,0.810465,39836,2,"torch.Size([8, 12])",0.503446,0.225008,0.327227,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim06.png,4,768,512,393216,31.98477,0.972667,0.570818,0.572184,0.572184,28124,2,"torch.Size([8, 12])",0.50422,0.222017,0.326085,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim07.png,4,768,512,393216,34.896124,0.98677,0.353663,0.354492,0.354492,17424,2,"torch.Size([8, 12])",0.51204,0.22821,0.328593,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim08.png,4,768,512,393216,30.326848,0.983648,0.866941,0.865234,0.865234,42528,2,"torch.Size([8, 12])",0.516622,0.226713,0.340779,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim09.png,4,512,768,393216,35.148297,0.982283,0.275417,0.27596,0.27596,13564,2,"torch.Size([12, 8])",0.507488,0.223844,0.325877,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim10.png,4,512,768,393216,34.674046,0.977427,0.299331,0.299561,0.299561,14724,2,"torch.Size([12, 8])",0.508753,0.226956,0.338098,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim11.png,4,768,512,393216,32.305734,0.970027,0.478432,0.479411,0.479411,23564,2,"torch.Size([8, 12])",0.504568,0.224945,0.332584,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim12.png,4,768,512,393216,34.606869,0.96671,0.272983,0.2736,0.2736,13448,2,"torch.Size([8, 12])",0.499923,0.226904,0.326914,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim13.png,4,768,512,393216,28.613252,0.976726,1.027926,1.030436,1.030436,50648,2,"torch.Size([8, 12])",0.497759,0.225541,0.316876,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim14.png,4,768,512,393216,31.312943,0.973336,0.612134,0.613037,0.613037,30132,2,"torch.Size([8, 12])",0.503213,0.227927,0.327056,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim15.png,4,768,512,393216,33.530352,0.972297,0.320415,0.320638,0.320638,15760,2,"torch.Size([8, 12])",0.502601,0.230316,0.32741,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim16.png,4,768,512,393216,33.500938,0.971187,0.352841,0.353597,0.353597,17380,2,"torch.Size([8, 12])",0.512568,0.227021,0.331043,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim17.png,4,512,768,393216,33.97036,0.977268,0.323814,0.324463,0.324463,15948,2,"torch.Size([12, 8])",0.503931,0.229477,0.324419,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim18.png,4,512,768,393216,30.856669,0.972003,0.618753,0.620361,0.620361,30492,2,"torch.Size([12, 8])",0.511208,0.229852,0.327786,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim19.png,4,512,768,393216,32.719766,0.971463,0.422557,0.423258,0.423258,20804,2,"torch.Size([12, 8])",0.597566,0.228693,0.328778,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim20.png,4,768,512,393216,34.417804,0.982201,0.304557,0.304688,0.304688,14976,2,"torch.Size([8, 12])",0.533913,0.231183,0.322538,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim21.png,4,768,512,393216,32.479861,0.979011,0.502392,0.503581,0.503581,24752,2,"torch.Size([8, 12])",0.571425,0.27435,0.337648,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim22.png,4,768,512,393216,32.115713,0.963232,0.470631,0.471436,0.471436,23172,2,"torch.Size([8, 12])",0.521735,0.228393,0.331234,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim23.png,4,768,512,393216,35.859771,0.978791,0.216601,0.216797,0.216797,10656,2,"torch.Size([8, 12])",0.507811,0.22553,0.317863,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim24.png,4,768,512,393216,30.892132,0.978598,0.634602,0.635824,0.635824,31252,2,"torch.Size([8, 12])",0.509895,0.228993,0.329365,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim01.png,5,768,512,393216,32.716572,0.988092,1.094518,1.098307,1.098307,53984,2,"torch.Size([8, 12])",0.859208,0.389784,0.466259,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim02.png,5,768,512,393216,34.73455,0.968522,0.50273,0.504069,0.504069,24776,2,"torch.Size([8, 12])",0.656377,0.234714,0.337129,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim03.png,5,768,512,393216,37.111952,0.984526,0.370616,0.371826,0.371826,18276,2,"torch.Size([8, 12])",0.523099,0.256945,0.351241,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim04.png,5,512,768,393216,35.14147,0.978205,0.499559,0.500977,0.500977,24624,2,"torch.Size([12, 8])",0.509189,0.24991,0.347127,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim05.png,5,768,512,393216,32.943027,0.98994,1.076669,1.078451,1.078451,53008,2,"torch.Size([8, 12])",0.552029,0.262428,0.362899,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim06.png,5,768,512,393216,33.876981,0.983133,0.79105,0.792318,0.792318,38944,2,"torch.Size([8, 12])",0.513529,0.227953,0.374632,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim07.png,5,768,512,393216,36.670578,0.990664,0.48248,0.483398,0.483398,23760,2,"torch.Size([8, 12])",0.53133,0.322065,0.394555,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim08.png,5,768,512,393216,32.027534,0.989467,1.14438,1.145264,1.145264,56292,2,"torch.Size([8, 12])",2.331579,0.479924,0.507357,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim09.png,5,512,768,393216,36.660278,0.986297,0.383428,0.384033,0.384033,18876,2,"torch.Size([12, 8])",0.734147,0.312953,0.376247,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim10.png,5,512,768,393216,36.172893,0.984021,0.420685,0.421387,0.421387,20712,2,"torch.Size([12, 8])",0.582604,0.233063,0.332245,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim11.png,5,768,512,393216,34.061735,0.981689,0.690666,0.692383,0.692383,34032,2,"torch.Size([8, 12])",0.61029,0.237947,0.334952,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim12.png,5,768,512,393216,36.216884,0.977759,0.406479,0.407633,0.407633,20036,2,"torch.Size([8, 12])",0.575988,0.261378,0.349723,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim13.png,5,768,512,393216,30.087721,0.986016,1.369142,1.373454,1.373454,67508,2,"torch.Size([8, 12])",0.542995,0.233532,0.332197,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim14.png,5,768,512,393216,33.208412,0.984114,0.871983,0.87443,0.87443,42980,2,"torch.Size([8, 12])",0.506403,0.25229,0.326305,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim15.png,5,768,512,393216,35.173463,0.981351,0.471211,0.471842,0.471842,23192,2,"torch.Size([8, 12])",0.540012,0.259971,0.325327,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim16.png,5,768,512,393216,35.489471,0.982234,0.521488,0.522949,0.522949,25704,2,"torch.Size([8, 12])",0.524182,0.235581,0.329622,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim17.png,5,512,768,393216,35.447099,0.98514,0.458397,0.459717,0.459717,22596,2,"torch.Size([12, 8])",0.53286,0.231827,0.33731,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim18.png,5,512,768,393216,32.406731,0.98174,0.857224,0.859538,0.859538,42248,2,"torch.Size([12, 8])",0.602141,0.28305,0.331356,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim19.png,5,512,768,393216,34.601696,0.981926,0.624074,0.625244,0.625244,30732,2,"torch.Size([12, 8])",0.522087,0.316638,0.324961,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim20.png,5,768,512,393216,36.156475,0.987428,0.437204,0.437826,0.437826,21520,2,"torch.Size([8, 12])",0.549826,0.231472,0.329229,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim21.png,5,768,512,393216,34.152454,0.984899,0.683386,0.685059,0.685059,33672,2,"torch.Size([8, 12])",0.505496,0.233777,0.328018,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim22.png,5,768,512,393216,33.87402,0.976631,0.689882,0.691813,0.691813,34004,2,"torch.Size([8, 12])",0.519834,0.247327,0.335067,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim23.png,5,768,512,393216,37.293864,0.98525,0.298956,0.299886,0.299886,14740,2,"torch.Size([8, 12])",0.540531,0.240756,0.32568,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim24.png,5,768,512,393216,32.404404,0.986416,0.865853,0.866699,0.866699,42600,2,"torch.Size([8, 12])",0.540041,0.260427,0.358738,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim01.png,6,768,512,393216,35.484197,0.993065,1.536783,1.540202,1.540202,75704,2,"torch.Size([8, 12])",1.045543,0.432278,0.543967,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim02.png,6,768,512,393216,36.446298,0.979678,0.738626,0.739258,0.739258,36336,2,"torch.Size([8, 12])",0.88014,0.388404,0.556083,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim03.png,6,768,512,393216,39.047032,0.989231,0.516156,0.516602,0.516602,25392,2,"torch.Size([8, 12])",0.868535,0.399006,0.566372,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim04.png,6,512,768,393216,37.045366,0.985856,0.714702,0.715576,0.715576,35172,2,"torch.Size([12, 8])",1.060328,0.403173,0.559364,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim05.png,6,768,512,393216,35.389611,0.994076,1.441626,1.443359,1.443359,70944,2,"torch.Size([8, 12])",0.857033,0.395885,0.553604,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim06.png,6,768,512,393216,36.372548,0.989647,1.097756,1.099691,1.099691,54052,2,"torch.Size([8, 12])",0.873828,0.675333,0.765768,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim07.png,6,768,512,393216,38.704411,0.99374,0.637785,0.638265,0.638265,31372,2,"torch.Size([8, 12])",0.970404,0.384966,0.539957,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim08.png,6,768,512,393216,34.675778,0.993837,1.589738,1.589193,1.589193,78112,2,"torch.Size([8, 12])",0.853693,0.384151,0.543471,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim09.png,6,512,768,393216,38.31921,0.989279,0.514117,0.51473,0.51473,25300,2,"torch.Size([12, 8])",0.927005,0.37636,0.533586,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim10.png,6,512,768,393216,37.926609,0.988447,0.5753,0.576335,0.576335,28328,2,"torch.Size([12, 8])",0.848772,0.374352,0.582918,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim11.png,6,768,512,393216,36.467002,0.988964,0.988462,0.990153,0.990153,48668,2,"torch.Size([8, 12])",0.838992,0.384182,0.536911,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim12.png,6,768,512,393216,37.986003,0.985184,0.576833,0.577799,0.577799,28400,2,"torch.Size([8, 12])",0.852505,0.379108,0.546336,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim13.png,6,768,512,393216,33.794089,0.992522,1.981641,1.986654,1.986654,97648,2,"torch.Size([8, 12])",0.840643,0.378361,0.54486,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim14.png,6,768,512,393216,35.427561,0.990444,1.227009,1.22998,1.22998,60456,2,"torch.Size([8, 12])",0.842574,0.396074,0.534241,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim15.png,6,768,512,393216,37.269316,0.987462,0.675689,0.676188,0.676188,33236,2,"torch.Size([8, 12])",0.831209,0.379269,0.534084,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim16.png,6,768,512,393216,37.636373,0.988743,0.739717,0.740641,0.740641,36404,2,"torch.Size([8, 12])",0.836932,0.378658,0.547606,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim17.png,6,512,768,393216,37.551505,0.990004,0.649974,0.651449,0.651449,32020,2,"torch.Size([12, 8])",0.862608,0.385849,0.541619,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim18.png,6,512,768,393216,34.877164,0.987815,1.216422,1.219564,1.219564,59944,2,"torch.Size([12, 8])",0.862827,0.385752,0.558008,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim19.png,6,512,768,393216,36.734345,0.987809,0.885662,0.887939,0.887939,43644,2,"torch.Size([12, 8])",0.856779,0.38622,0.561569,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim20.png,6,768,512,393216,38.166451,0.990637,0.6118,0.613525,0.613525,30156,2,"torch.Size([8, 12])",0.850036,0.38302,0.547295,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim21.png,6,768,512,393216,36.512668,0.988953,0.950948,0.952881,0.952881,46836,2,"torch.Size([8, 12])",0.848875,0.382332,0.563258,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim22.png,6,768,512,393216,36.015058,0.985376,0.99897,1.001465,1.001465,49224,2,"torch.Size([8, 12])",0.865186,0.379629,0.563004,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim23.png,6,768,512,393216,38.840754,0.98952,0.407832,0.408366,0.408366,20072,2,"torch.Size([8, 12])",0.932439,0.426648,0.584892,,
+scale_hyperprior,Scale Hyperprior (Ballé et al. 2018),learned,kodim24.png,6,768,512,393216,35.151067,0.991731,1.220795,1.221924,1.221924,60060,2,"torch.Size([8, 12])",0.883464,0.384299,0.563657,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim01.png,1,768,512,393216,25.622975,0.918144,0.165529,0.16333,0.16333,8028,2,"torch.Size([8, 12])",0.935389,3.872532,9.498289,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim02.png,1,768,512,393216,29.33465,0.889703,0.050105,0.051432,0.051432,2528,2,"torch.Size([8, 12])",0.923041,3.900755,9.519944,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim03.png,1,768,512,393216,30.903601,0.942514,0.050511,0.052246,0.052246,2568,2,"torch.Size([8, 12])",0.907536,4.6512,10.645608,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim04.png,1,512,768,393216,29.375558,0.904538,0.065247,0.066569,0.066569,3272,2,"torch.Size([12, 8])",0.967579,4.188537,9.282953,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim05.png,1,768,512,393216,25.329913,0.930496,0.229996,0.22819,0.22819,11216,2,"torch.Size([8, 12])",0.952529,3.829497,9.051426,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim06.png,1,768,512,393216,26.615888,0.899697,0.123145,0.123698,0.123698,6080,2,"torch.Size([8, 12])",0.911667,3.770538,9.023894,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim07.png,1,768,512,393216,29.790273,0.95868,0.09913,0.101237,0.101237,4976,2,"torch.Size([8, 12])",0.902074,3.78956,8.893714,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim08.png,1,768,512,393216,24.746929,0.943861,0.242445,0.240804,0.240804,11836,2,"torch.Size([8, 12])",0.917434,4.20763,9.746887,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim09.png,1,512,768,393216,30.526593,0.955714,0.067224,0.069417,0.069417,3412,2,"torch.Size([12, 8])",0.943724,3.898164,11.094411,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim10.png,1,512,768,393216,29.976178,0.9386,0.076877,0.078613,0.078613,3864,2,"torch.Size([12, 8])",0.93811,4.590818,10.610903,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim11.png,1,768,512,393216,27.658106,0.905105,0.10364,0.10319,0.10319,5072,2,"torch.Size([8, 12])",0.932906,4.164562,9.475418,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim12.png,1,768,512,393216,30.568816,0.914255,0.049079,0.049805,0.049805,2448,2,"torch.Size([8, 12])",0.957064,4.127937,9.750197,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim13.png,1,768,512,393216,23.131114,0.881487,0.233967,0.231038,0.231038,11356,2,"torch.Size([8, 12])",0.971244,4.06861,9.075522,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim14.png,1,768,512,393216,26.290136,0.899171,0.144727,0.143636,0.143636,7060,2,"torch.Size([8, 12])",0.944635,4.014644,8.923379,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim15.png,1,768,512,393216,29.589115,0.931378,0.060557,0.062337,0.062337,3064,2,"torch.Size([8, 12])",0.946761,3.859695,9.242948,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim16.png,1,768,512,393216,28.86823,0.902946,0.066189,0.067057,0.067057,3296,2,"torch.Size([8, 12])",0.895278,3.811427,9.090407,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim17.png,1,512,768,393216,29.432615,0.934086,0.082538,0.083577,0.083577,4108,2,"torch.Size([12, 8])",0.900366,3.823917,8.973833,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim18.png,1,512,768,393216,25.814789,0.899871,0.148796,0.147054,0.147054,7228,2,"torch.Size([12, 8])",0.961856,3.8954,9.713859,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim19.png,1,512,768,393216,28.058248,0.906905,0.090486,0.091797,0.091797,4512,2,"torch.Size([12, 8])",0.963732,3.768308,8.959609,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim20.png,1,768,512,393216,30.204976,0.950922,0.061429,0.064616,0.064616,3176,2,"torch.Size([8, 12])",0.910525,3.924729,9.029955,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim21.png,1,768,512,393216,27.335257,0.941291,0.124083,0.124023,0.124023,6096,2,"torch.Size([8, 12])",0.905459,3.831869,8.986595,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim22.png,1,768,512,393216,27.752715,0.883167,0.091973,0.091878,0.091878,4516,2,"torch.Size([8, 12])",0.902896,3.909754,8.981026,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim23.png,1,768,512,393216,31.639946,0.946568,0.058903,0.059977,0.059977,2948,2,"torch.Size([8, 12])",0.924122,3.900592,8.968898,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim24.png,1,768,512,393216,25.558235,0.917775,0.158527,0.157308,0.157308,7732,2,"torch.Size([8, 12])",0.920441,3.901198,9.08127,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim01.png,2,768,512,393216,27.140558,0.945598,0.313466,0.298665,0.298665,14680,2,"torch.Size([8, 12])",0.930184,3.840556,9.037018,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim02.png,2,768,512,393216,30.596993,0.910327,0.096724,0.092611,0.092611,4552,2,"torch.Size([8, 12])",0.905595,3.779082,9.055185,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim03.png,2,768,512,393216,32.25921,0.956446,0.095782,0.089518,0.089518,4400,2,"torch.Size([8, 12])",0.887529,3.811971,8.981612,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim04.png,2,512,768,393216,30.750207,0.927992,0.117965,0.115641,0.115641,5684,2,"torch.Size([12, 8])",0.910462,3.621253,8.61669,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim05.png,2,768,512,393216,27.337097,0.956015,0.396792,0.372396,0.372396,18304,2,"torch.Size([8, 12])",0.899609,3.780512,8.652492,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim06.png,2,768,512,393216,28.327636,0.931055,0.224649,0.216797,0.216797,10656,2,"torch.Size([8, 12])",0.889409,3.846161,9.788713,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim07.png,2,768,512,393216,31.544403,0.972107,0.158434,0.152751,0.152751,7508,2,"torch.Size([8, 12])",0.977594,4.331602,11.570227,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim08.png,2,768,512,393216,26.703801,0.962145,0.410784,0.39209,0.39209,19272,2,"torch.Size([8, 12])",1.105939,5.017046,10.551141,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim09.png,2,512,768,393216,32.102199,0.967281,0.112511,0.110189,0.110189,5416,2,"torch.Size([12, 8])",0.951984,3.828252,9.100264,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim10.png,2,512,768,393216,31.685519,0.955215,0.12998,0.12321,0.12321,6056,2,"torch.Size([12, 8])",0.932927,4.473152,9.998687,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim11.png,2,768,512,393216,29.107858,0.929166,0.184595,0.176188,0.176188,8660,2,"torch.Size([8, 12])",0.925241,4.120747,9.235084,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim12.png,2,768,512,393216,31.840753,0.934373,0.087112,0.085531,0.085531,4204,2,"torch.Size([8, 12])",0.919789,3.913068,8.921544,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim13.png,2,768,512,393216,24.943717,0.925039,0.431752,0.421549,0.421549,20720,2,"torch.Size([8, 12])",0.911883,3.678021,9.051242,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim14.png,2,768,512,393216,27.97972,0.932189,0.257716,0.243978,0.243978,11992,2,"torch.Size([8, 12])",0.913242,3.926256,9.524572,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim15.png,2,768,512,393216,30.829669,0.945481,0.111139,0.106201,0.106201,5220,2,"torch.Size([8, 12])",0.908188,3.896486,9.27586,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim16.png,2,768,512,393216,30.259394,0.930926,0.121348,0.118001,0.118001,5800,2,"torch.Size([8, 12])",0.916629,3.690438,9.618714,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim17.png,2,512,768,393216,30.914793,0.951163,0.135051,0.130697,0.130697,6424,2,"torch.Size([12, 8])",0.938401,3.868019,9.478613,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim18.png,2,512,768,393216,27.545735,0.933881,0.273533,0.258545,0.258545,12708,2,"torch.Size([12, 8])",0.939105,4.497631,10.0127,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim19.png,2,512,768,393216,29.558874,0.931271,0.156573,0.150553,0.150553,7400,2,"torch.Size([12, 8])",1.003242,4.525614,10.940228,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim20.png,2,768,512,393216,31.480863,0.962297,0.102624,0.101156,0.101156,4972,2,"torch.Size([8, 12])",1.006572,4.505736,9.828045,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim21.png,2,768,512,393216,28.961031,0.957147,0.215852,0.207601,0.207601,10204,2,"torch.Size([8, 12])",0.913399,3.909424,9.657243,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim22.png,2,768,512,393216,29.055344,0.916013,0.17466,0.162842,0.162842,8004,2,"torch.Size([8, 12])",0.906946,3.834233,9.093077,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim23.png,2,768,512,393216,33.138609,0.959574,0.089196,0.088623,0.088623,4356,2,"torch.Size([8, 12])",0.930831,3.893285,9.397879,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim24.png,2,768,512,393216,27.43489,0.944972,0.28366,0.271729,0.271729,13356,2,"torch.Size([8, 12])",0.928645,4.188184,11.397355,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim01.png,3,768,512,393216,28.993706,0.968031,0.48445,0.482503,0.482503,23716,2,"torch.Size([8, 12])",1.082824,4.793371,9.909343,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim02.png,3,768,512,393216,31.961794,0.933955,0.156943,0.154622,0.154622,7600,2,"torch.Size([8, 12])",0.922199,3.894387,9.330309,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim03.png,3,768,512,393216,34.043942,0.970192,0.139749,0.138428,0.138428,6804,2,"torch.Size([8, 12])",0.929913,3.940208,9.059391,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim04.png,3,512,768,393216,32.239866,0.952093,0.178946,0.179688,0.179688,8832,2,"torch.Size([12, 8])",0.918791,3.854591,9.181942,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim05.png,3,768,512,393216,29.366414,0.973577,0.541179,0.540446,0.540446,26564,2,"torch.Size([8, 12])",0.904194,3.721494,8.964895,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim06.png,3,768,512,393216,30.259303,0.956949,0.34693,0.345785,0.345785,16996,2,"torch.Size([8, 12])",0.937802,3.729794,9.083206,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim07.png,3,768,512,393216,33.385614,0.98138,0.216121,0.215983,0.215983,10616,2,"torch.Size([8, 12])",0.924872,3.899162,9.028532,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim08.png,3,768,512,393216,28.73354,0.975591,0.572436,0.570719,0.570719,28052,2,"torch.Size([8, 12])",0.927817,3.945087,9.316583,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim09.png,3,512,768,393216,33.663781,0.976566,0.157127,0.158936,0.158936,7812,2,"torch.Size([12, 8])",0.922492,3.927467,9.344912,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim10.png,3,512,768,393216,33.26674,0.968703,0.176663,0.175781,0.175781,8640,2,"torch.Size([12, 8])",0.926104,3.709384,9.018557,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim11.png,3,768,512,393216,30.783023,0.952853,0.27537,0.274333,0.274333,13484,2,"torch.Size([8, 12])",0.910437,3.81684,8.996086,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim12.png,3,768,512,393216,33.305073,0.95349,0.132558,0.133545,0.133545,6564,2,"torch.Size([8, 12])",0.918644,3.877054,9.388358,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim13.png,3,768,512,393216,26.902694,0.958294,0.679672,0.679525,0.679525,33400,2,"torch.Size([8, 12])",0.918344,4.002805,9.322815,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim14.png,3,768,512,393216,29.756935,0.957741,0.379069,0.378743,0.378743,18616,2,"torch.Size([8, 12])",0.913642,3.878366,9.314503,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim15.png,3,768,512,393216,32.36352,0.962472,0.168926,0.168783,0.168783,8296,2,"torch.Size([8, 12])",0.918099,3.517783,9.075053,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim16.png,3,768,512,393216,31.952696,0.955539,0.198702,0.198161,0.198161,9740,2,"torch.Size([8, 12])",0.919397,3.895848,9.423662,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim17.png,3,512,768,393216,32.637047,0.96796,0.196518,0.196289,0.196289,9648,2,"torch.Size([12, 8])",0.931486,3.926069,9.284533,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim18.png,3,512,768,393216,29.359282,0.957951,0.400582,0.399577,0.399577,19640,2,"torch.Size([12, 8])",0.924366,3.627213,10.778276,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim19.png,3,512,768,393216,31.211261,0.955756,0.242382,0.239502,0.239502,11772,2,"torch.Size([12, 8])",0.936444,3.998308,10.230855,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim20.png,3,768,512,393216,33.025451,0.973886,0.155578,0.157389,0.157389,7736,2,"torch.Size([8, 12])",0.906583,4.10144,10.684207,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim21.png,3,768,512,393216,30.834823,0.971185,0.317238,0.318034,0.318034,15632,2,"torch.Size([8, 12])",1.031155,4.502569,10.703398,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim22.png,3,768,512,393216,30.61254,0.944702,0.26529,0.265055,0.265055,13028,2,"torch.Size([8, 12])",0.968816,4.491595,10.99029,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim23.png,3,768,512,393216,34.666223,0.971343,0.123543,0.12443,0.12443,6116,2,"torch.Size([8, 12])",0.923398,4.08997,10.314989,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim24.png,3,768,512,393216,29.371262,0.965983,0.411088,0.40861,0.40861,20084,2,"torch.Size([8, 12])",0.943909,4.270033,10.68972,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim01.png,4,768,512,393216,31.038165,0.980829,0.741536,0.742188,0.742188,36480,2,"torch.Size([8, 12])",1.051363,4.198694,10.377673,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim02.png,4,768,512,393216,33.251474,0.953416,0.255009,0.256266,0.256266,12596,2,"torch.Size([8, 12])",0.907242,4.068927,9.687479,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim03.png,4,768,512,393216,35.621382,0.977936,0.207497,0.210042,0.210042,10324,2,"torch.Size([8, 12])",0.912773,4.117261,9.952545,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim04.png,4,512,768,393216,33.680363,0.967141,0.284219,0.287679,0.287679,14140,2,"torch.Size([12, 8])",0.916555,4.112542,10.170383,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim05.png,4,768,512,393216,31.41341,0.983744,0.762648,0.765462,0.765462,37624,2,"torch.Size([8, 12])",0.892186,3.931542,9.600835,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim06.png,4,768,512,393216,32.287851,0.97315,0.523398,0.525065,0.525065,25808,2,"torch.Size([8, 12])",0.877191,3.603259,9.608689,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim07.png,4,768,512,393216,35.230523,0.987117,0.302135,0.304281,0.304281,14956,2,"torch.Size([8, 12])",0.914141,4.007474,9.406132,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim08.png,4,768,512,393216,30.703897,0.98383,0.808692,0.809896,0.809896,39808,2,"torch.Size([8, 12])",0.96742,3.934027,9.835851,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim09.png,4,512,768,393216,35.322095,0.982594,0.227382,0.23112,0.23112,11360,2,"torch.Size([12, 8])",0.902829,3.937535,9.345181,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim10.png,4,512,768,393216,34.947098,0.977965,0.252724,0.254313,0.254313,12500,2,"torch.Size([12, 8])",0.912124,3.896097,9.374725,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim11.png,4,768,512,393216,32.534601,0.969853,0.420068,0.421143,0.421143,20700,2,"torch.Size([8, 12])",0.891679,3.912455,9.295545,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim12.png,4,768,512,393216,34.758044,0.967046,0.20749,0.209391,0.209391,10292,2,"torch.Size([8, 12])",0.880859,4.320025,9.666256,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim13.png,4,768,512,393216,28.914642,0.976696,1.014563,1.017253,1.017253,50000,2,"torch.Size([8, 12])",0.891752,3.522477,10.623161,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim14.png,4,768,512,393216,31.559437,0.973836,0.571131,0.573324,0.573324,28180,2,"torch.Size([8, 12])",0.956636,3.852376,12.174574,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim15.png,4,768,512,393216,33.821663,0.97334,0.26441,0.269857,0.269857,13264,2,"torch.Size([8, 12])",0.98146,5.098014,13.380637,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim16.png,4,768,512,393216,33.789805,0.97136,0.309717,0.312256,0.312256,15348,2,"torch.Size([8, 12])",0.956686,4.49718,10.946581,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim17.png,4,512,768,393216,34.226762,0.977823,0.290683,0.291748,0.291748,14340,2,"torch.Size([12, 8])",1.068642,4.977174,11.687446,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim18.png,4,512,768,393216,31.080887,0.972785,0.59068,0.593669,0.593669,29180,2,"torch.Size([12, 8])",1.045411,5.014254,11.088191,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim19.png,4,512,768,393216,32.889366,0.971074,0.378745,0.379964,0.379964,18676,2,"torch.Size([12, 8])",0.960308,4.214105,12.893233,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim20.png,4,768,512,393216,34.642012,0.982089,0.243963,0.245199,0.245199,12052,2,"torch.Size([8, 12])",0.999315,5.40202,11.385671,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim21.png,4,768,512,393216,32.762358,0.979644,0.467723,0.470296,0.470296,23116,2,"torch.Size([8, 12])",0.939043,4.210262,12.286871,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim22.png,4,768,512,393216,32.315768,0.963889,0.423552,0.425537,0.425537,20916,2,"torch.Size([8, 12])",0.976105,4.810061,9.916154,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim23.png,4,768,512,393216,36.01528,0.9794,0.177419,0.180339,0.180339,8864,2,"torch.Size([8, 12])",0.946619,4.170546,11.523506,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim24.png,4,768,512,393216,31.263838,0.978907,0.598231,0.600016,0.600016,29492,2,"torch.Size([8, 12])",0.948009,4.276503,10.343057,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim01.png,5,768,512,393216,33.392754,0.988443,1.091526,1.098063,1.098063,53972,2,"torch.Size([8, 12])",1.076587,9.671174,15.594685,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim02.png,5,768,512,393216,34.883148,0.968849,0.408315,0.414388,0.414388,20368,2,"torch.Size([8, 12])",0.999569,9.663246,15.470621,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim03.png,5,768,512,393216,37.511153,0.984832,0.3046,0.308268,0.308268,15152,2,"torch.Size([8, 12])",0.984991,9.449679,15.926011,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim04.png,5,512,768,393216,35.417784,0.978066,0.437909,0.443115,0.443115,21780,2,"torch.Size([12, 8])",1.043193,9.844464,16.420805,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim05.png,5,768,512,393216,33.708582,0.990315,1.055431,1.057861,1.057861,51996,2,"torch.Size([8, 12])",1.062385,9.847112,15.630344,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim06.png,5,768,512,393216,34.391476,0.982478,0.768116,0.770833,0.770833,37888,2,"torch.Size([8, 12])",0.988061,9.522481,15.584746,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim07.png,5,768,512,393216,37.1791,0.991105,0.415894,0.419108,0.419108,20600,2,"torch.Size([8, 12])",1.001323,9.592024,15.660287,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim08.png,5,768,512,393216,32.988177,0.989656,1.148645,1.152669,1.152669,56656,2,"torch.Size([8, 12])",0.994746,9.654664,15.658286,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim09.png,5,512,768,393216,36.992722,0.98651,0.32839,0.332926,0.332926,16364,2,"torch.Size([12, 8])",0.991837,9.71292,15.662406,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim10.png,5,512,768,393216,36.593416,0.984201,0.361769,0.366455,0.366455,18012,2,"torch.Size([12, 8])",0.985625,9.451851,15.55489,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim11.png,5,768,512,393216,34.59293,0.980619,0.634618,0.640544,0.640544,31484,2,"torch.Size([8, 12])",1.018698,9.467827,15.464054,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim12.png,5,768,512,393216,36.409564,0.977776,0.327264,0.329915,0.329915,16216,2,"torch.Size([8, 12])",0.992459,9.449039,15.573977,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim13.png,5,768,512,393216,31.896988,0.986592,1.511438,1.519206,1.519206,74672,2,"torch.Size([8, 12])",0.972295,9.554944,15.565663,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim14.png,5,768,512,393216,33.668222,0.98388,0.842787,0.846842,0.846842,41624,2,"torch.Size([8, 12])",1.004208,9.444059,15.472841,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim15.png,5,768,512,393216,35.710903,0.981623,0.412846,0.418783,0.418783,20584,2,"torch.Size([8, 12])",0.976026,9.497669,15.300202,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim16.png,5,768,512,393216,35.676961,0.981657,0.471329,0.475667,0.475667,23380,2,"torch.Size([8, 12])",0.998953,9.441747,15.462634,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim17.png,5,512,768,393216,36.078669,0.98497,0.420702,0.424154,0.424154,20848,2,"torch.Size([12, 8])",0.995833,9.435711,15.452345,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim18.png,5,512,768,393216,33.437014,0.98191,0.87407,0.878906,0.878906,43200,2,"torch.Size([12, 8])",0.998019,9.441932,15.457092,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim19.png,5,512,768,393216,34.88003,0.98128,0.586183,0.59082,0.59082,29040,2,"torch.Size([12, 8])",0.994035,9.492092,15.714082,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim20.png,5,768,512,393216,36.449881,0.98712,0.370863,0.374268,0.374268,18396,2,"torch.Size([8, 12])",0.991744,9.465837,15.605288,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim21.png,5,768,512,393216,34.876458,0.985116,0.678039,0.682129,0.682129,33528,2,"torch.Size([8, 12])",0.990526,9.450523,15.581066,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim22.png,5,768,512,393216,34.203096,0.976607,0.650772,0.655355,0.655355,32212,2,"torch.Size([8, 12])",0.986885,9.43005,15.533217,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim23.png,5,768,512,393216,37.712643,0.985326,0.253362,0.258952,0.258952,12728,2,"torch.Size([8, 12])",0.99511,9.523726,15.511208,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim24.png,5,768,512,393216,33.598363,0.9864,0.865327,0.870768,0.870768,42800,2,"torch.Size([8, 12])",0.977385,9.540951,15.599248,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim01.png,6,768,512,393216,35.809938,0.993242,1.49387,1.499512,1.499512,73704,2,"torch.Size([8, 12])",1.046062,9.448027,15.618101,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim02.png,6,768,512,393216,36.529486,0.979946,0.635073,0.635335,0.635335,31228,2,"torch.Size([8, 12])",0.98856,9.42133,15.675895,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim03.png,6,768,512,393216,39.226105,0.989391,0.433909,0.435384,0.435384,21400,2,"torch.Size([8, 12])",0.992987,9.421562,15.6543,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim04.png,6,512,768,393216,37.128736,0.985556,0.646148,0.6486,0.6486,31880,2,"torch.Size([12, 8])",1.010512,9.451632,15.683385,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim05.png,6,768,512,393216,35.826925,0.994313,1.403645,1.407878,1.407878,69200,2,"torch.Size([8, 12])",0.995737,9.41935,15.70963,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim06.png,6,768,512,393216,36.620782,0.989391,1.053831,1.058675,1.058675,52036,2,"torch.Size([8, 12])",0.998839,9.54909,16.392587,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim07.png,6,768,512,393216,38.953993,0.993765,0.561846,0.561198,0.561198,27584,2,"torch.Size([8, 12])",1.156293,11.011707,15.678724,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim08.png,6,768,512,393216,35.112148,0.993809,1.546313,1.55249,1.55249,76308,2,"torch.Size([8, 12])",0.996259,9.563923,15.865506,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim09.png,6,512,768,393216,38.53344,0.989267,0.452568,0.455322,0.455322,22380,2,"torch.Size([12, 8])",0.995489,9.485434,15.614776,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim10.png,6,512,768,393216,38.17421,0.9886,0.502985,0.504801,0.504801,24812,2,"torch.Size([12, 8])",1.010692,9.439187,15.727245,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim11.png,6,768,512,393216,36.673399,0.98854,0.911757,0.914388,0.914388,44944,2,"torch.Size([8, 12])",0.979369,9.396859,15.644785,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim12.png,6,768,512,393216,38.126176,0.98504,0.487759,0.48999,0.48999,24084,2,"torch.Size([8, 12])",0.998848,9.454877,15.61522,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim13.png,6,768,512,393216,34.263201,0.992788,2.000135,2.009033,2.009033,98748,2,"torch.Size([8, 12])",1.001066,9.414676,15.586341,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim14.png,6,768,512,393216,35.699184,0.990459,1.180646,1.18571,1.18571,58280,2,"torch.Size([8, 12])",1.002878,9.420253,15.620942,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim15.png,6,768,512,393216,37.412293,0.987404,0.60434,0.607992,0.607992,29884,2,"torch.Size([8, 12])",0.984221,9.501111,15.499395,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim16.png,6,768,512,393216,37.731261,0.988497,0.688475,0.69165,0.69165,33996,2,"torch.Size([8, 12])",0.979365,9.453196,16.018989,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim17.png,6,512,768,393216,37.753239,0.989811,0.592001,0.595703,0.595703,29280,2,"torch.Size([12, 8])",1.132443,10.520506,16.682303,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim18.png,6,512,768,393216,35.203595,0.988125,1.192176,1.195231,1.195231,58748,2,"torch.Size([12, 8])",0.998176,9.67337,15.684996,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim19.png,6,512,768,393216,36.912358,0.987487,0.850035,0.854085,0.854085,41980,2,"torch.Size([12, 8])",0.999809,9.498344,15.728243,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim20.png,6,768,512,393216,38.349857,0.990528,0.540089,0.541667,0.541667,26624,2,"torch.Size([8, 12])",1.000434,9.412297,15.670907,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim21.png,6,768,512,393216,36.851979,0.988897,0.91664,0.921468,0.921468,45292,2,"torch.Size([8, 12])",0.997247,9.44839,15.77212,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim22.png,6,768,512,393216,36.212127,0.985477,0.947353,0.949463,0.949463,46668,2,"torch.Size([8, 12])",1.002186,9.47347,15.705961,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim23.png,6,768,512,393216,39.060259,0.989455,0.354427,0.358073,0.358073,17600,2,"torch.Size([8, 12])",1.001378,9.429334,15.695251,,
+minnen2018,Minnen2018 (Joint Autoregressive + Hyperprior),learned,kodim24.png,6,768,512,393216,35.534228,0.991887,1.173383,1.175456,1.175456,57776,2,"torch.Size([8, 12])",1.001711,9.57881,15.577241,,
+jpeg,JPEG baseline,classical,kodim01.png,10,768,512,393216,24.899547,0.921371,,0.41097,0.41097,20200,1,,,0.036531,0.008456,True,0.0
+jpeg,JPEG baseline,classical,kodim02.png,10,768,512,393216,28.569255,0.855219,,0.208801,0.208801,10263,1,,,0.008511,0.00638,True,0.0
+jpeg,JPEG baseline,classical,kodim03.png,10,768,512,393216,28.890813,0.892993,,0.219849,0.219849,10806,1,,,0.008215,0.006508,True,0.0
+jpeg,JPEG baseline,classical,kodim04.png,10,512,768,393216,28.24107,0.87772,,0.250631,0.250631,12319,1,,,0.008432,0.007161,True,0.0
+jpeg,JPEG baseline,classical,kodim05.png,10,768,512,393216,24.257738,0.925469,,0.505371,0.505371,24840,1,,,0.008833,0.007339,True,0.0
+jpeg,JPEG baseline,classical,kodim06.png,10,768,512,393216,25.800929,0.876342,,0.322266,0.322266,15840,1,,,0.008728,0.006754,True,0.0
+jpeg,JPEG baseline,classical,kodim07.png,10,768,512,393216,28.136753,0.93234,,0.301595,0.301595,14824,1,,,0.008481,0.007086,True,0.0
+jpeg,JPEG baseline,classical,kodim08.png,10,768,512,393216,23.81783,0.937787,,0.518026,0.518026,25462,1,,,0.008105,0.007408,True,0.0
+jpeg,JPEG baseline,classical,kodim09.png,10,512,768,393216,28.76988,0.914068,,0.246969,0.246969,12139,1,,,0.008963,0.007093,True,0.0
+jpeg,JPEG baseline,classical,kodim10.png,10,512,768,393216,28.385593,0.898531,,0.254964,0.254964,12532,1,,,0.007947,0.006474,True,0.0
+jpeg,JPEG baseline,classical,kodim11.png,10,768,512,393216,26.537455,0.886895,,0.297933,0.297933,14644,1,,,0.008203,0.006717,True,0.0
+jpeg,JPEG baseline,classical,kodim12.png,10,768,512,393216,28.965544,0.882947,,0.212077,0.212077,10424,1,,,0.008124,0.006374,True,0.0
+jpeg,JPEG baseline,classical,kodim13.png,10,768,512,393216,22.866212,0.894968,,0.47699,0.47699,23445,1,,,0.008421,0.006768,True,0.0
+jpeg,JPEG baseline,classical,kodim14.png,10,768,512,393216,25.672511,0.899854,,0.37325,0.37325,18346,1,,,0.008306,0.006802,True,0.0
+jpeg,JPEG baseline,classical,kodim15.png,10,768,512,393216,28.209349,0.885211,,0.249593,0.249593,12268,1,,,0.007957,0.006464,True,0.0
+jpeg,JPEG baseline,classical,kodim16.png,10,768,512,393216,27.825784,0.870411,,0.229309,0.229309,11271,1,,,0.008475,0.007211,True,0.0
+jpeg,JPEG baseline,classical,kodim17.png,10,512,768,393216,28.070968,0.911031,,0.268941,0.268941,13219,1,,,0.008172,0.006422,True,0.0
+jpeg,JPEG baseline,classical,kodim18.png,10,512,768,393216,25.420753,0.894671,,0.362122,0.362122,17799,1,,,0.008326,0.006569,True,0.0
+jpeg,JPEG baseline,classical,kodim19.png,10,512,768,393216,26.947911,0.879289,,0.288757,0.288757,14193,1,,,0.008088,0.006953,True,0.0
+jpeg,JPEG baseline,classical,kodim20.png,10,768,512,393216,28.462368,0.925029,,0.237223,0.237223,11660,1,,,0.008327,0.006544,True,0.0
+jpeg,JPEG baseline,classical,kodim21.png,10,768,512,393216,26.287342,0.89997,,0.315613,0.315613,15513,1,,,0.008267,0.006715,True,0.0
+jpeg,JPEG baseline,classical,kodim22.png,10,768,512,393216,27.019797,0.872813,,0.276469,0.276469,13589,1,,,0.00789,0.006899,True,0.0
+jpeg,JPEG baseline,classical,kodim23.png,10,768,512,393216,29.4751,0.892294,,0.22817,0.22817,11215,1,,,0.008169,0.00639,True,0.0
+jpeg,JPEG baseline,classical,kodim24.png,10,768,512,393216,24.941052,0.901727,,0.365112,0.365112,17946,1,,,0.008245,0.00655,True,0.0
+jpeg,JPEG baseline,classical,kodim01.png,20,768,512,393216,27.080658,0.958987,,0.70461,0.70461,34633,1,,,0.010276,0.008507,True,0.0
+jpeg,JPEG baseline,classical,kodim02.png,20,768,512,393216,30.807022,0.916476,,0.363057,0.363057,17845,1,,,0.008778,0.006563,True,0.0
+jpeg,JPEG baseline,classical,kodim03.png,20,768,512,393216,31.995731,0.950725,,0.353943,0.353943,17397,1,,,0.008463,0.006406,True,0.0
+jpeg,JPEG baseline,classical,kodim04.png,20,512,768,393216,30.954204,0.941691,,0.425557,0.425557,20917,1,,,0.008474,0.006705,True,0.0
+jpeg,JPEG baseline,classical,kodim05.png,20,768,512,393216,26.734811,0.967066,,0.848043,0.848043,41683,1,,,0.009732,0.007325,True,0.0
+jpeg,JPEG baseline,classical,kodim06.png,20,768,512,393216,28.257195,0.947053,,0.552409,0.552409,27152,1,,,0.008883,0.007197,True,0.0
+jpeg,JPEG baseline,classical,kodim07.png,20,768,512,393216,31.298963,0.970126,,0.475138,0.475138,23354,1,,,0.008926,0.006713,True,0.0
+jpeg,JPEG baseline,classical,kodim08.png,20,768,512,393216,26.261852,0.969443,,0.840698,0.840698,41322,1,,,0.009357,0.007538,True,0.0
+jpeg,JPEG baseline,classical,kodim09.png,20,512,768,393216,31.69397,0.954003,,0.37854,0.37854,18606,1,,,0.008588,0.006989,True,0.0
+jpeg,JPEG baseline,classical,kodim10.png,20,512,768,393216,31.30316,0.950382,,0.405253,0.405253,19919,1,,,0.008297,0.006741,True,0.0
+jpeg,JPEG baseline,classical,kodim11.png,20,768,512,393216,29.022662,0.949528,,0.50946,0.50946,25041,1,,,0.008661,0.006643,True,0.0
+jpeg,JPEG baseline,classical,kodim12.png,20,768,512,393216,31.690461,0.937692,,0.348816,0.348816,17145,1,,,0.008336,0.006389,True,0.0
+jpeg,JPEG baseline,classical,kodim13.png,20,768,512,393216,24.7849,0.949492,,0.836955,0.836955,41138,1,,,0.00919,0.007341,True,0.0
+jpeg,JPEG baseline,classical,kodim14.png,20,768,512,393216,28.147119,0.952749,,0.667562,0.667562,32812,1,,,0.009556,0.006902,True,0.0
+jpeg,JPEG baseline,classical,kodim15.png,20,768,512,393216,30.772719,0.943715,,0.406698,0.406698,19990,1,,,0.008321,0.006607,True,0.0
+jpeg,JPEG baseline,classical,kodim16.png,20,768,512,393216,30.573324,0.942981,,0.398824,0.398824,19603,1,,,0.008536,0.006613,True,0.0
+jpeg,JPEG baseline,classical,kodim17.png,20,512,768,393216,30.784951,0.956657,,0.434957,0.434957,21379,1,,,0.008594,0.00834,True,0.0
+jpeg,JPEG baseline,classical,kodim18.png,20,512,768,393216,27.648234,0.948191,,0.631327,0.631327,31031,1,,,0.008795,0.006881,True,0.0
+jpeg,JPEG baseline,classical,kodim19.png,20,512,768,393216,29.521295,0.943787,,0.477743,0.477743,23482,1,,,0.009324,0.006862,True,0.0
+jpeg,JPEG baseline,classical,kodim20.png,20,768,512,393216,30.942884,0.96234,,0.36912,0.36912,18143,1,,,0.008484,0.006689,True,0.0
+jpeg,JPEG baseline,classical,kodim21.png,20,768,512,393216,28.787381,0.954144,,0.514689,0.514689,25298,1,,,0.010598,0.006989,True,0.0
+jpeg,JPEG baseline,classical,kodim22.png,20,768,512,393216,29.376701,0.938598,,0.490031,0.490031,24086,1,,,0.008129,0.006834,True,0.0
+jpeg,JPEG baseline,classical,kodim23.png,20,768,512,393216,32.59106,0.948993,,0.361755,0.361755,17781,1,,,0.008291,0.006568,True,0.0
+jpeg,JPEG baseline,classical,kodim24.png,20,768,512,393216,27.22874,0.957234,,0.624146,0.624146,30678,1,,,0.00839,0.006737,True,0.0
+jpeg,JPEG baseline,classical,kodim01.png,30,768,512,393216,28.372714,0.973229,,0.942627,0.942627,46332,1,,,0.010409,0.008523,True,0.0
+jpeg,JPEG baseline,classical,kodim02.png,30,768,512,393216,32.185387,0.946938,,0.512187,0.512187,25175,1,,,0.009018,0.006784,True,0.0
+jpeg,JPEG baseline,classical,kodim03.png,30,768,512,393216,33.495198,0.968305,,0.471822,0.471822,23191,1,,,0.008491,0.006887,True,0.0
+jpeg,JPEG baseline,classical,kodim04.png,30,512,768,393216,32.373054,0.962455,,0.585856,0.585856,28796,1,,,0.008568,0.00685,True,0.0
+jpeg,JPEG baseline,classical,kodim05.png,30,768,512,393216,28.189936,0.978962,,1.130086,1.130086,55546,1,,,0.010506,0.007379,True,0.0
+jpeg,JPEG baseline,classical,kodim06.png,30,768,512,393216,29.605901,0.965266,,0.747742,0.747742,36753,1,,,0.009695,0.006975,True,0.0
+jpeg,JPEG baseline,classical,kodim07.png,30,768,512,393216,32.835658,0.980478,,0.621155,0.621155,30531,1,,,0.008945,0.007,True,0.0
+jpeg,JPEG baseline,classical,kodim08.png,30,768,512,393216,27.807997,0.980207,,1.112345,1.112345,54674,1,,,0.00949,0.007488,True,0.0
+jpeg,JPEG baseline,classical,kodim09.png,30,512,768,393216,33.162831,0.970097,,0.48877,0.48877,24024,1,,,0.008879,0.006787,True,0.0
+jpeg,JPEG baseline,classical,kodim10.png,30,512,768,393216,32.803773,0.968479,,0.536296,0.536296,26360,1,,,0.008428,0.006849,True,0.0
+jpeg,JPEG baseline,classical,kodim11.png,30,768,512,393216,30.31023,0.966559,,0.698995,0.698995,34357,1,,,0.008737,0.006764,True,0.0
+jpeg,JPEG baseline,classical,kodim12.png,30,768,512,393216,33.19045,0.959622,,0.474813,0.474813,23338,1,,,0.008437,0.006556,True,0.0
+jpeg,JPEG baseline,classical,kodim13.png,30,768,512,393216,26.017132,0.966768,,1.136373,1.136373,55855,1,,,0.009526,0.007257,True,0.0
+jpeg,JPEG baseline,classical,kodim14.png,30,768,512,393216,29.488602,0.969333,,0.908386,0.908386,44649,1,,,0.009028,0.007145,True,0.0
+jpeg,JPEG baseline,classical,kodim15.png,30,768,512,393216,32.143007,0.962536,,0.550741,0.550741,27070,1,,,0.008586,0.006666,True,0.0
+jpeg,JPEG baseline,classical,kodim16.png,30,768,512,393216,31.929412,0.964194,,0.546407,0.546407,26857,1,,,0.008698,0.006646,True,0.0
+jpeg,JPEG baseline,classical,kodim17.png,30,512,768,393216,32.159257,0.97366,,0.579712,0.579712,28494,1,,,0.008692,0.006674,True,0.0
+jpeg,JPEG baseline,classical,kodim18.png,30,512,768,393216,28.947892,0.965276,,0.862183,0.862183,42378,1,,,0.0093,0.00703,True,0.0
+jpeg,JPEG baseline,classical,kodim19.png,30,512,768,393216,30.907475,0.963741,,0.64329,0.64329,31619,1,,,0.008747,0.006709,True,0.0
+jpeg,JPEG baseline,classical,kodim20.png,30,768,512,393216,32.304899,0.974076,,0.484151,0.484151,23797,1,,,0.008688,0.006543,True,0.0
+jpeg,JPEG baseline,classical,kodim21.png,30,768,512,393216,30.078997,0.968848,,0.676147,0.676147,33234,1,,,0.008652,0.006932,True,0.0
+jpeg,JPEG baseline,classical,kodim22.png,30,768,512,393216,30.687562,0.960596,,0.680562,0.680562,33451,1,,,0.008717,0.00684,True,0.0
+jpeg,JPEG baseline,classical,kodim23.png,30,768,512,393216,34.236632,0.96798,,0.476257,0.476257,23409,1,,,0.00854,0.006611,True,0.0
+jpeg,JPEG baseline,classical,kodim24.png,30,768,512,393216,28.594224,0.971776,,0.844096,0.844096,41489,1,,,0.008795,0.006959,True,0.0
+jpeg,JPEG baseline,classical,kodim01.png,50,768,512,393216,30.050513,0.98481,,1.319499,1.319499,64856,1,,,0.011188,0.007949,True,0.0
+jpeg,JPEG baseline,classical,kodim02.png,50,768,512,393216,33.691209,0.968429,,0.786296,0.786296,38648,1,,,0.010018,0.008922,True,0.0
+jpeg,JPEG baseline,classical,kodim03.png,50,768,512,393216,35.274631,0.981732,,0.670207,0.670207,32942,1,,,0.008666,0.006805,True,0.0
+jpeg,JPEG baseline,classical,kodim04.png,50,512,768,393216,34.03931,0.97839,,0.856649,0.856649,42106,1,,,0.008609,0.007094,True,0.0
+jpeg,JPEG baseline,classical,kodim05.png,50,768,512,393216,30.142433,0.987939,,1.57607,1.57607,77467,1,,,0.010726,0.008262,True,0.0
+jpeg,JPEG baseline,classical,kodim06.png,50,768,512,393216,31.396183,0.980495,,1.062642,1.062642,52231,1,,,0.010101,0.007739,True,0.0
+jpeg,JPEG baseline,classical,kodim07.png,50,768,512,393216,34.797313,0.988754,,0.857747,0.857747,42160,1,,,0.009181,0.007354,True,0.0
+jpeg,JPEG baseline,classical,kodim08.png,50,768,512,393216,29.774394,0.988222,,1.541626,1.541626,75774,1,,,0.01004,0.008081,True,0.0
+jpeg,JPEG baseline,classical,kodim09.png,50,512,768,393216,35.020793,0.982177,,0.67275,0.67275,33067,1,,,0.009173,0.006859,True,0.0
+jpeg,JPEG baseline,classical,kodim10.png,50,512,768,393216,34.652296,0.981364,,0.759542,0.759542,37333,1,,,0.008782,0.007027,True,0.0
+jpeg,JPEG baseline,classical,kodim11.png,50,768,512,393216,32.096972,0.980715,,1.01241,1.01241,49762,1,,,0.009232,0.007,True,0.0
+jpeg,JPEG baseline,classical,kodim12.png,50,768,512,393216,35.110106,0.977939,,0.68398,0.68398,33619,1,,,0.009079,0.007033,True,0.0
+jpeg,JPEG baseline,classical,kodim13.png,50,768,512,393216,27.772889,0.980596,,1.63206,1.63206,80219,1,,,0.01005,0.007525,True,0.0
+jpeg,JPEG baseline,classical,kodim14.png,50,768,512,393216,31.186051,0.982363,,1.294881,1.294881,63646,1,,,0.009527,0.007535,True,0.0
+jpeg,JPEG baseline,classical,kodim15.png,50,768,512,393216,33.817055,0.977676,,0.789551,0.789551,38808,1,,,0.008882,0.007009,True,0.0
+jpeg,JPEG baseline,classical,kodim16.png,50,768,512,393216,33.651293,0.97972,,0.791606,0.791606,38909,1,,,0.009292,0.007407,True,0.0
+jpeg,JPEG baseline,classical,kodim17.png,50,512,768,393216,33.967377,0.98452,,0.816488,0.816488,40132,1,,,0.008961,0.007105,True,0.0
+jpeg,JPEG baseline,classical,kodim18.png,50,512,768,393216,30.728081,0.979695,,1.254679,1.254679,61670,1,,,0.009709,0.007405,True,0.0
+jpeg,JPEG baseline,classical,kodim19.png,50,512,768,393216,32.641812,0.978986,,0.923604,0.923604,45397,1,,,0.009169,0.007043,True,0.0
+jpeg,JPEG baseline,classical,kodim20.png,50,768,512,393216,33.965666,0.983506,,0.673035,0.673035,33081,1,,,0.009106,0.00665,True,0.0
+jpeg,JPEG baseline,classical,kodim21.png,50,768,512,393216,31.739403,0.981125,,0.948669,0.948669,46629,1,,,0.008942,0.006894,True,0.0
+jpeg,JPEG baseline,classical,kodim22.png,50,768,512,393216,32.303473,0.97667,,1.009216,1.009216,49605,1,,,0.009433,0.007245,True,0.0
+jpeg,JPEG baseline,classical,kodim23.png,50,768,512,393216,36.152005,0.981791,,0.677307,0.677307,33291,1,,,0.008603,0.006937,True,0.0
+jpeg,JPEG baseline,classical,kodim24.png,50,768,512,393216,30.438601,0.983902,,1.215169,1.215169,59728,1,,,0.00949,0.007646,True,0.0
+jpeg,JPEG baseline,classical,kodim01.png,70,768,512,393216,31.945454,0.990843,,1.834005,1.834005,90145,1,,,0.011886,0.008725,True,0.0
+jpeg,JPEG baseline,classical,kodim02.png,70,768,512,393216,35.373766,0.981571,,1.183411,1.183411,58167,1,,,0.009933,0.00765,True,0.0
+jpeg,JPEG baseline,classical,kodim03.png,70,768,512,393216,37.08435,0.988526,,0.945292,0.945292,46463,1,,,0.009421,0.007056,True,0.0
+jpeg,JPEG baseline,classical,kodim04.png,70,512,768,393216,35.635565,0.986709,,1.23116,1.23116,60514,1,,,0.009402,0.007412,True,0.0
+jpeg,JPEG baseline,classical,kodim05.png,70,768,512,393216,32.325872,0.993096,,2.148702,2.148702,105613,1,,,0.011222,0.008393,True,0.0
+jpeg,JPEG baseline,classical,kodim06.png,70,768,512,393216,33.432823,0.988557,,1.490153,1.490153,73244,1,,,0.010514,0.007646,True,0.0
+jpeg,JPEG baseline,classical,kodim07.png,70,768,512,393216,36.713678,0.993118,,1.17867,1.17867,57934,1,,,0.009424,0.007657,True,0.0
+jpeg,JPEG baseline,classical,kodim08.png,70,768,512,393216,31.922294,0.992831,,2.109131,2.109131,103668,1,,,0.010905,0.008135,True,0.0
+jpeg,JPEG baseline,classical,kodim09.png,70,512,768,393216,36.733442,0.987617,,0.94519,0.94519,46458,1,,,0.009428,0.007489,True,0.0
+jpeg,JPEG baseline,classical,kodim10.png,70,512,768,393216,36.479743,0.98811,,1.076436,1.076436,52909,1,,,0.00951,0.007237,True,0.0
+jpeg,JPEG baseline,classical,kodim11.png,70,768,512,393216,34.057507,0.988817,,1.43455,1.43455,70511,1,,,0.00937,0.007873,True,0.0
+jpeg,JPEG baseline,classical,kodim12.png,70,768,512,393216,36.778119,0.985946,,0.981242,0.981242,48230,1,,,0.009293,0.007289,True,0.0
+jpeg,JPEG baseline,classical,kodim13.png,70,768,512,393216,29.95925,0.988838,,2.301656,2.301656,113131,1,,,0.011022,0.008038,True,0.0
+jpeg,JPEG baseline,classical,kodim14.png,70,768,512,393216,33.02565,0.989561,,1.799561,1.799561,88452,1,,,0.0102,0.00793,True,0.0
+jpeg,JPEG baseline,classical,kodim15.png,70,768,512,393216,35.595057,0.986294,,1.128276,1.128276,55457,1,,,0.009231,0.007335,True,0.0
+jpeg,JPEG baseline,classical,kodim16.png,70,768,512,393216,35.466069,0.988055,,1.124207,1.124207,55257,1,,,0.009786,0.007831,True,0.0
+jpeg,JPEG baseline,classical,kodim17.png,70,512,768,393216,35.742613,0.990324,,1.148173,1.148173,56435,1,,,0.009306,0.007202,True,0.0
+jpeg,JPEG baseline,classical,kodim18.png,70,512,768,393216,32.687775,0.987746,,1.782633,1.782633,87620,1,,,0.010418,0.007797,True,0.0
+jpeg,JPEG baseline,classical,kodim19.png,70,512,768,393216,34.387118,0.986944,,1.312561,1.312561,64515,1,,,0.009436,0.007609,True,0.0
+jpeg,JPEG baseline,classical,kodim20.png,70,768,512,393216,35.696442,0.988674,,0.94279,0.94279,46340,1,,,0.009327,0.006953,True,0.0
+jpeg,JPEG baseline,classical,kodim21.png,70,768,512,393216,33.59382,0.987722,,1.338786,1.338786,65804,1,,,0.009701,0.007723,True,0.0
+jpeg,JPEG baseline,classical,kodim22.png,70,768,512,393216,34.029303,0.986102,,1.468547,1.468547,72182,1,,,0.009904,0.007677,True,0.0
+jpeg,JPEG baseline,classical,kodim23.png,70,768,512,393216,37.910842,0.98894,,0.954224,0.954224,46902,1,,,0.009128,0.007213,True,0.0
+jpeg,JPEG baseline,classical,kodim24.png,70,768,512,393216,32.494627,0.990493,,1.700256,1.700256,83571,1,,,0.010291,0.00772,True,0.0
+jpeg,JPEG baseline,classical,kodim01.png,90,768,512,393216,37.463772,0.997446,,3.513835,3.513835,172712,1,,,0.013521,0.009382,True,0.0
+jpeg,JPEG baseline,classical,kodim02.png,90,768,512,393216,39.358141,0.993724,,2.53361,2.53361,124532,1,,,0.011446,0.00839,True,0.0
+jpeg,JPEG baseline,classical,kodim03.png,90,768,512,393216,41.282891,0.99575,,1.907878,1.907878,93776,1,,,0.010534,0.007867,True,0.0
+jpeg,JPEG baseline,classical,kodim04.png,90,512,768,393216,39.673309,0.995214,,2.501668,2.501668,122962,1,,,0.011321,0.009744,True,0.0
+jpeg,JPEG baseline,classical,kodim05.png,90,768,512,393216,37.782779,0.997957,,3.865377,3.865377,189991,1,,,0.014213,0.011293,True,0.0
+jpeg,JPEG baseline,classical,kodim06.png,90,768,512,393216,38.546544,0.996229,,2.898051,2.898051,142445,1,,,0.012171,0.008455,True,0.0
+jpeg,JPEG baseline,classical,kodim07.png,90,768,512,393216,41.079621,0.997125,,2.232198,2.232198,109717,1,,,0.010832,0.008546,True,0.0
+jpeg,JPEG baseline,classical,kodim08.png,90,768,512,393216,37.266651,0.997639,,3.851461,3.851461,189307,1,,,0.012763,0.009357,True,0.0
+jpeg,JPEG baseline,classical,kodim09.png,90,512,768,393216,40.509748,0.994587,,2.045308,2.045308,100531,1,,,0.010937,0.00859,True,0.0
+jpeg,JPEG baseline,classical,kodim10.png,90,512,768,393216,40.426631,0.995245,,2.23704,2.23704,109955,1,,,0.010947,0.008011,True,0.0
+jpeg,JPEG baseline,classical,kodim11.png,90,768,512,393216,38.987653,0.996273,,2.783488,2.783488,136814,1,,,0.011545,0.008355,True,0.0
+jpeg,JPEG baseline,classical,kodim12.png,90,768,512,393216,40.62408,0.994825,,2.053874,2.053874,100952,1,,,0.010978,0.007943,True,0.0
+jpeg,JPEG baseline,classical,kodim13.png,90,768,512,393216,36.158579,0.99715,,4.334595,4.334595,213054,1,,,0.013521,0.009338,True,0.0
+jpeg,JPEG baseline,classical,kodim14.png,90,768,512,393216,37.841964,0.996673,,3.401245,3.401245,167178,1,,,0.012143,0.008675,True,0.0
+jpeg,JPEG baseline,classical,kodim15.png,90,768,512,393216,39.782476,0.994851,,2.295573,2.295573,112832,1,,,0.010776,0.008303,True,0.0
+jpeg,JPEG baseline,classical,kodim16.png,90,768,512,393216,39.927848,0.995921,,2.291402,2.291402,112627,1,,,0.011352,0.009232,True,0.0
+jpeg,JPEG baseline,classical,kodim17.png,90,512,768,393216,39.979082,0.99612,,2.348572,2.348572,115437,1,,,0.010942,0.008498,True,0.0
+jpeg,JPEG baseline,classical,kodim18.png,90,512,768,393216,37.707052,0.995791,,3.461507,3.461507,170140,1,,,0.012353,0.008833,True,0.0
+jpeg,JPEG baseline,classical,kodim19.png,90,512,768,393216,38.911551,0.995579,,2.704569,2.704569,132935,1,,,0.01148,0.009008,True,0.0
+jpeg,JPEG baseline,classical,kodim20.png,90,768,512,393216,40.001629,0.995297,,1.945272,1.945272,95614,1,,,0.009992,0.008018,True,0.0
+jpeg,JPEG baseline,classical,kodim21.png,90,768,512,393216,38.5937,0.995225,,2.755676,2.755676,135447,1,,,0.011521,0.008469,True,0.0
+jpeg,JPEG baseline,classical,kodim22.png,90,768,512,393216,38.548835,0.995328,,2.976176,2.976176,146285,1,,,0.011766,0.008654,True,0.0
+jpeg,JPEG baseline,classical,kodim23.png,90,768,512,393216,41.507619,0.995532,,1.979126,1.979126,97278,1,,,0.010404,0.008137,True,0.0
+jpeg,JPEG baseline,classical,kodim24.png,90,768,512,393216,37.814195,0.996937,,3.276591,3.276591,161051,1,,,0.012049,0.008725,True,0.0
