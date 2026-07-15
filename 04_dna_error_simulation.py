@@ -66,6 +66,8 @@ from PIL import Image
 from torchvision import transforms
 from compressai.zoo import mbt2018
 
+from experiment_seeding import derive_trial_seed
+
 
 # ============================================================
 # 1. Import DNA kodeka
@@ -238,30 +240,6 @@ def parse_args(argv: list[str] | None = None) -> ExperimentConfig:
         combined_points=tuple(args.combined_points),
     )
 
-
-def make_trial_seed(
-    config: ExperimentConfig,
-    image_name: str,
-    scenario_name: str,
-    redundancy: float,
-    sub_rate: float,
-    loss_rate: float,
-    run_index: int,
-) -> int:
-    """Creates a stable unique 64-bit seed from the complete trial identity."""
-    identity = {
-        "global_seed": config.global_seed,
-        "image": image_name,
-        "scenario": scenario_name,
-        "redundancy": redundancy,
-        "sub_rate": sub_rate,
-        "loss_rate": loss_rate,
-        "run_index": run_index,
-    }
-    digest = hashlib.sha256(
-        json.dumps(identity, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    ).digest()
-    return int.from_bytes(digest[:8], byteorder="big", signed=False)
 
 # ============================================================
 # 3. Reproducibilnost
@@ -1217,8 +1195,8 @@ def main(argv: list[str] | None = None) -> None:
             prepared_dna = dna_by_key[(img_path.name, redundancy)]
 
             for run_index in range(config.n_runs):
-                run_seed = make_trial_seed(
-                    config=config,
+                run_seed = derive_trial_seed(
+                    global_seed=config.global_seed,
                     image_name=img_path.name,
                     scenario_name=scenario_name,
                     redundancy=redundancy,
