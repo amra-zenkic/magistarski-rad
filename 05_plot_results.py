@@ -1,100 +1,121 @@
-import pandas as pd
+from pathlib import Path
+
 import matplotlib.pyplot as plt
-import matplotlib.gridspec as gridspec
 import numpy as np
-import os
+import pandas as pd
 
-os.makedirs("results/figures", exist_ok=True)
 
-# ── Učitaj podatke ─────────────────────────────────────────
-baseline = pd.read_csv("results/baseline_results.csv")
-errors   = pd.read_csv("results/error_simulation.csv")
+RESULTS_DIR = Path("results")
+FIGURES_DIR = RESULTS_DIR / "figures"
+FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
-colors = {
+BASELINE_PATH = RESULTS_DIR / "baseline_results.csv"
+ERROR_SUMMARY_PATH = RESULTS_DIR / "error_simulation_summary.csv"
+
+COLORS = {
     "scale_hyperprior": "#2E74B5",
-    "minnen2018":       "#E85D04",
-    "jpeg":             "#888888"
+    "minnen2018": "#E85D04",
+    "jpeg": "#888888",
 }
-labels = {
+LABELS = {
     "scale_hyperprior": "Scale Hyperprior (Ballé 2018)",
-    "minnen2018":       "Minnen2018 (Joint Autoregressive)",
-    "jpeg":             "JPEG (baseline)"
+    "minnen2018": "Minnen2018 (Joint Autoregressive)",
+    "jpeg": "JPEG (baseline)",
 }
 
-fig = plt.figure(figsize=(14, 6))
-gs  = gridspec.GridSpec(1, 2, figure=fig, wspace=0.35)
 
-# ══════════════════════════════════════════════════
-# GRAF 1 — Rate-Distortion (BPP vs PSNR)
-# ══════════════════════════════════════════════════
-ax1 = fig.add_subplot(gs[0])
+def wilson_interval(successes: pd.Series, trials: pd.Series) -> tuple[np.ndarray, np.ndarray]:
+    """Return the 95% Wilson confidence interval for binomial proportions."""
+    z = 1.959963984540054
+    n = trials.to_numpy(dtype=float)
+    p = successes.to_numpy(dtype=float) / n
+    denominator = 1.0 + (z * z / n)
+    center = (p + z * z / (2.0 * n)) / denominator
+    margin = (
+        z
+        * np.sqrt((p * (1.0 - p) / n) + (z * z / (4.0 * n * n)))
+        / denominator
+    )
+    return np.clip(center - margin, 0.0, 1.0), np.clip(center + margin, 0.0, 1.0)
 
-for koder in ["jpeg", "scale_hyperprior", "minnen2018"]:
-    d = baseline[baseline["koder"] == koder].sort_values("bpp")
-    ax1.plot(d["bpp"], d["psnr"],
-             marker='o', markersize=6, linewidth=2,
-             color=colors[koder], label=labels[koder])
 
-ax1.set_xlabel("Bits per Pixel (BPP)", fontsize=12)
-ax1.set_ylabel("PSNR (dB)", fontsize=12)
-ax1.set_title("Rate-Distortion performanse\n(bez DNA grešaka, Kodak dataset)", fontsize=12)
-ax1.legend(fontsize=10)
-ax1.grid(True, alpha=0.3)
-ax1.set_xlim(left=0)
+def load_results() -> tuple[pd.DataFrame, pd.DataFrame]:
+    baseline = pd.read_csv(BASELINE_PATH)
+    error_summary = pd.read_csv(ERROR_SUMMARY_PATH)
 
-# Annotacija: prednost AI vs JPEG na 32 dB
-ax1.annotate("AI koderi trebaju\n~2× manje bitova\nza isti PSNR",
-             xy=(0.43, 33.2), xytext=(0.9, 29.5),
-             arrowprops=dict(arrowstyle="->", color="black", lw=1.2),
-             fontsize=9, color="#333333",
-             bbox=dict(boxstyle="round,pad=0.3", fc="lightyellow", ec="gray", lw=0.8))
+    baseline_columns = {"koder", "bpp", "psnr"}
+    error_columns = {
+        "scenario", "redundancy", "sub_rate", "successes", "n_trials", "success_rate"
+    }
+    if missing := baseline_columns - set(baseline.columns):
+        raise ValueError(f"{BASELINE_PATH} nema potrebne kolone: {sorted(missing)}")
+    if missing := error_columns - set(error_summary.columns):
+        raise ValueError(f"{ERROR_SUMMARY_PATH} nema potrebne kolone: {sorted(missing)}")
 
-# ══════════════════════════════════════════════════
-# GRAF 2 — Pouzdanost vs stopa supstitucija
-# ══════════════════════════════════════════════════
-ax2 = fig.add_subplot(gs[1])
+    substitution_results = error_summary[
+        error_summary["scenario"] == "substitution_only"
+    ].copy()
+    if substitution_results.empty:
+        raise ValueError("Nema substitution_only rezultata za crtanje.")
 
-# Rekonstrukcija uspješna = psnr_err > 0
-errors["success_rate"] = errors["psnr_err"].apply(lambda x: 1.0 if x > 5 else 0.0)
-errors["sub_pct"] = errors["sub_rate"] * 100
+    substitution_results["sub_pct"] = substitution_results["sub_rate"] * 100.0
+    return baseline, substitution_results
 
-ax2.plot(errors["sub_pct"], errors["success_rate"] * 100,
-         marker='s', markersize=8, linewidth=2.5,
-         color="#E85D04", label="Minnen2018 + DNA Fountain (3x)")
 
-# Prag raspada
-threshold_x = errors[errors["success_rate"] < 1.0]["sub_pct"].min()
-ax2.axvline(x=threshold_x, color="#CC0000", linestyle="--", linewidth=1.5, alpha=0.8)
-ax2.text(threshold_x + 0.02, 55,
-         f"Prag raspada\n≈{threshold_x:.2f}%",
-         color="#CC0000", fontsize=9,
-         bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#CC0000", lw=0.8))
+def main() -> None:
+    baseline, errors = load_results()
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6), constrained_layout=True)
 
-# PSNR kriva (desna os)
-ax2_r = ax2.twinx()
-valid = errors[errors["psnr_err"] > 0]
-ax2_r.plot(valid["sub_pct"], valid["psnr_err"],
-           marker='o', markersize=6, linewidth=1.5,
-           color="#2E74B5", linestyle=":", label="PSNR (lijeva os)")
-ax2_r.set_ylabel("PSNR (dB)", fontsize=11, color="#2E74B5")
-ax2_r.tick_params(axis='y', labelcolor="#2E74B5")
-ax2_r.set_ylim(0, 40)
+    # Rate-distortion: values come directly from the compression experiment.
+    for codec in ["jpeg", "scale_hyperprior", "minnen2018"]:
+        data = baseline[baseline["koder"] == codec].sort_values("bpp")
+        if data.empty:
+            continue
+        ax1.plot(
+            data["bpp"], data["psnr"], marker="o", markersize=6,
+            linewidth=2, color=COLORS[codec], label=LABELS[codec],
+        )
 
-ax2.set_xlabel("Stopa supstitucija (%)", fontsize=12)
-ax2.set_ylabel("Stopa uspješne rekonstrukcije (%)", fontsize=12)
-ax2.set_title("Otpornost na DNA greške\n(Minnen2018, quality=3, 3× redundancija)", fontsize=12)
-ax2.set_ylim(-5, 110)
-ax2.set_xlim(left=-0.05)
-ax2.grid(True, alpha=0.3)
+    ax1.set_xlabel("Bits per Pixel (BPP)", fontsize=12)
+    ax1.set_ylabel("PSNR (dB)", fontsize=12)
+    ax1.set_title("Rate-Distortion performanse\n(bez DNA grešaka, Kodak dataset)")
+    ax1.set_xlim(left=0)
+    ax1.grid(True, alpha=0.3)
+    ax1.legend(fontsize=9)
 
-# Kombinovana legenda
-lines1, labels1 = ax2.get_legend_handles_labels()
-lines2, labels2 = ax2_r.get_legend_handles_labels()
-ax2.legend(lines1 + lines2, labels1 + labels2, fontsize=9, loc="center right")
+    # DNA reliability: preserve the measured Monte Carlo success proportions.
+    color_map = plt.get_cmap("viridis")
+    redundancies = sorted(errors["redundancy"].unique())
+    for index, redundancy in enumerate(redundancies):
+        data = errors[errors["redundancy"] == redundancy].sort_values("sub_pct")
+        lower, upper = wilson_interval(data["successes"], data["n_trials"])
+        success_pct = data["success_rate"].to_numpy(dtype=float) * 100.0
+        x = data["sub_pct"].to_numpy(dtype=float)
+        color = color_map(index / max(len(redundancies) - 1, 1))
 
-# ── Spremi ─────────────────────────────────────────────────
-plt.suptitle("Evaluacija AI kompresije za DNA skladišta podataka",
-             fontsize=14, fontweight="bold", y=1.01)
-plt.savefig("results/figures/main_results.png", dpi=300, bbox_inches="tight")
-plt.close()
-print("Grafovi snimljeni: results/figures/main_results.png")
+        ax2.plot(
+            x, success_pct, marker="s", markersize=6, linewidth=2,
+            color=color, label=f"Redundancija {redundancy:g}×",
+        )
+        ax2.fill_between(x, lower * 100.0, upper * 100.0, color=color, alpha=0.15)
+
+    ax2.set_xlabel("Stopa supstitucija po bazi (%)", fontsize=12)
+    ax2.set_ylabel("Stopa uspješne end-to-end rekonstrukcije (%)", fontsize=11)
+    ax2.set_title("Otpornost na DNA supstitucije\n(Minnen2018, quality=3; 95% Wilson interval)")
+    ax2.set_ylim(-2, 102)
+    ax2.set_xlim(left=-0.01)
+    ax2.grid(True, alpha=0.3)
+    ax2.legend(fontsize=9, loc="best")
+
+    fig.suptitle(
+        "Evaluacija AI kompresije za DNA skladištenje podataka",
+        fontsize=14, fontweight="bold",
+    )
+    output_path = FIGURES_DIR / "main_results.png"
+    fig.savefig(output_path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Grafovi snimljeni: {output_path}")
+
+
+if __name__ == "__main__":
+    main()

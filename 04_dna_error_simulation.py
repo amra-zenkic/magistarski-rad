@@ -6,7 +6,7 @@ End-to-end simulacija otpornosti DNA-storage sistema na greške.
 Ovaj fajl koristi:
     - Minnen2018 kompresijski model
     - custom serijalizaciju CompressAI bitstreama
-    - DNA Fountain kodek iz 03_dna_codec.py / dna_codec.py
+    - DNA Fountain kodek iz dna_codec.py
     - CRC-16 validaciju oligo-sekvenci
     - SHA-256 provjeru potpunog bitstreama
     - simulaciju supstitucija i gubitka oliga
@@ -35,19 +35,27 @@ Glavni izlazi:
     results/error_simulation.csv
         Kompatibilni sažetak za starije plotting skripte:
         substitution_only + redundancy=3.0.
+
+Primjeri pokretanja:
+    Potpuni eksperiment sa podrazumijevanim postavkama:
+        python 04_dna_error_simulation.py
+
+    Brza provjera bez izmjene izvornog koda:
+        python 04_dna_error_simulation.py --max-images 3 --runs 3 \
+            --redundancies 3.0 --device cpu --results-dir results/quick
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
-import importlib.util
 import json
 import math
 import os
 import random
 import struct
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -63,53 +71,19 @@ from compressai.zoo import mbt2018
 # 1. Import DNA kodeka
 # ============================================================
 
-"""
-Preporuka:
-    Sačuvaj prethodni fajl kao dna_codec.py.
-
-Ako ga ipak držiš kao 03_dna_codec.py, fallback import ispod će ga pokušati
-učitati direktno iz tog fajla.
-"""
-
-try:
-    from dna_codec import (
-        encode_to_dna,
-        decode_from_dna,
-        theoretical_oligo_survival_probability,
-        OLIGO_BASES,
-        PAYLOAD_BYTES,
-        NUCLEOTIDES,
-    )
-except ModuleNotFoundError:
-    spec = importlib.util.spec_from_file_location("dna_codec", "03_dna_codec.py")
-    if spec is None or spec.loader is None:
-        raise ImportError(
-            "Ne mogu pronaći dna_codec.py niti 03_dna_codec.py. "
-            "Sačuvaj prethodni fajl kao dna_codec.py ili ga ostavi kao 03_dna_codec.py."
-        )
-
-    dna_codec = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(dna_codec)
-
-    encode_to_dna = dna_codec.encode_to_dna
-    decode_from_dna = dna_codec.decode_from_dna
-    theoretical_oligo_survival_probability = dna_codec.theoretical_oligo_survival_probability
-    OLIGO_BASES = dna_codec.OLIGO_BASES
-    PAYLOAD_BYTES = dna_codec.PAYLOAD_BYTES
-    NUCLEOTIDES = dna_codec.NUCLEOTIDES
+from dna_codec import (
+    NUCLEOTIDES,
+    OLIGO_BASES,
+    PAYLOAD_BYTES,
+    decode_from_dna,
+    encode_to_dna,
+    theoretical_oligo_survival_probability,
+)
 
 
 # ============================================================
 # 2. Globalne postavke eksperimenta
 # ============================================================
-
-KODAK_DIR = Path("kodak")
-RESULTS_DIR = Path("results")
-
-DEVICE = torch.device(os.environ.get(
-    "EVAL_DEVICE",
-    "cuda" if torch.cuda.is_available() else "cpu"
-))
 
 RANDOM_SEED = 1234
 
@@ -118,20 +92,11 @@ RANDOM_SEED = 1234
 MODEL_NAME = "minnen2018"
 QUALITY = 3
 
-# Glavna redundancija za finalne rezultate.
-# Dodatne vrijednosti koristimo da pokažemo uticaj redundancije na prag otpornosti.
-# TODO vratiti na 10 REDUNDANCIES
-#REDUNDANCIES = [2.0, 2.5, 3.0]
-REDUNDANCIES = [3.0]
+# Podrazumijevane vrijednosti; sve se mogu promijeniti kroz CLI.
+REDUNDANCIES = [2.0, 2.5, 3.0]
 
 # Broj Monte Carlo ponavljanja po kombinaciji parametara.
-# Za brzi test možeš privremeno staviti 3.
-# Za finalnije rezultate preporuka je 10 ili više.
-# TODO vratiti na 10 N_RUNS
-#N_RUNS = 10
 N_RUNS = 10
-
-RUN_SEEDS = [1000 + i for i in range(N_RUNS)]
 
 # Supstitucija po bazi.
 # sub_rate = 0.003 znači da svaka baza ima 0.3% vjerovatnoće da bude zamijenjena.
@@ -169,11 +134,134 @@ COMBINED_POINTS = [
     (0.005, 0.10),
 ]
 
-# Ako želiš prvo brzo provjeriti da sve radi, stavi npr. MAX_IMAGES = 3.
-# Za finalni magistarski rezultat ostavi None da koristi svih 24 Kodak slika.
-# TODO vratiti na None MAX_IMAGES
-# MAX_IMAGES: int | None = None
-MAX_IMAGES: int | None = 3
+# None koristi sve Kodak slike; --max-images ograničava brze CLI testove.
+MAX_IMAGES: int | None = None
+
+
+@dataclass(frozen=True)
+class ExperimentConfig:
+    """Potpuna, serijalizabilna konfiguracija jednog eksperimenta."""
+
+    kodak_dir: Path
+    results_dir: Path
+    device: str
+    model_name: str
+    quality: int
+    global_seed: int
+    n_runs: int
+    max_images: int | None
+    redundancies: tuple[float, ...]
+    substitution_rates: tuple[float, ...]
+    loss_rates: tuple[float, ...]
+    combined_points: tuple[tuple[float, float], ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        result = asdict(self)
+        result["kodak_dir"] = str(self.kodak_dir)
+        result["results_dir"] = str(self.results_dir)
+        return result
+
+
+def parse_combined_point(value: str) -> tuple[float, float]:
+    """Parses a CLI value in the form SUB_RATE,LOSS_RATE."""
+    try:
+        sub_rate_text, loss_rate_text = value.split(",", maxsplit=1)
+        point = (float(sub_rate_text), float(loss_rate_text))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(
+            "Kombinovana tačka mora imati format SUB_RATE,LOSS_RATE."
+        ) from exc
+    if any(rate < 0.0 or rate > 1.0 for rate in point):
+        raise argparse.ArgumentTypeError("Stope moraju biti u intervalu [0, 1].")
+    return point
+
+
+def parse_args(argv: list[str] | None = None) -> ExperimentConfig:
+    default_device = os.environ.get(
+        "EVAL_DEVICE", "cuda" if torch.cuda.is_available() else "cpu"
+    )
+    parser = argparse.ArgumentParser(
+        description="Monte Carlo simulacija AI kompresije i DNA Fountain storage-a."
+    )
+    parser.add_argument("--kodak-dir", type=Path, default=Path("kodak"))
+    parser.add_argument("--results-dir", type=Path, default=Path("results"))
+    parser.add_argument("--device", default=default_device, choices=("cpu", "cuda", "mps"))
+    parser.add_argument("--quality", type=int, default=QUALITY)
+    parser.add_argument("--seed", type=int, default=RANDOM_SEED, dest="global_seed")
+    parser.add_argument("--runs", type=int, default=N_RUNS, dest="n_runs")
+    parser.add_argument("--max-images", type=int, default=MAX_IMAGES)
+    parser.add_argument("--redundancies", type=float, nargs="+", default=REDUNDANCIES)
+    parser.add_argument(
+        "--substitution-rates", type=float, nargs="+", default=SUBSTITUTION_RATES
+    )
+    parser.add_argument("--loss-rates", type=float, nargs="+", default=LOSS_RATES)
+    parser.add_argument(
+        "--combined-points",
+        type=parse_combined_point,
+        nargs="+",
+        default=COMBINED_POINTS,
+        metavar="SUB_RATE,LOSS_RATE",
+    )
+    args = parser.parse_args(argv)
+
+    if args.n_runs <= 0:
+        parser.error("--runs mora biti pozitivan.")
+    if args.max_images is not None and args.max_images <= 0:
+        parser.error("--max-images mora biti pozitivan.")
+    if not 1 <= args.quality <= 8:
+        parser.error("--quality mora biti između 1 i 8.")
+    if any(value < 1.0 for value in args.redundancies):
+        parser.error("Sve redundancije moraju biti >= 1.0.")
+    for name, values in (
+        ("--substitution-rates", args.substitution_rates),
+        ("--loss-rates", args.loss_rates),
+    ):
+        if any(value < 0.0 or value > 1.0 for value in values):
+            parser.error(f"Sve vrijednosti za {name} moraju biti u intervalu [0, 1].")
+    if args.device == "cuda" and not torch.cuda.is_available():
+        parser.error("CUDA je izabrana, ali nije dostupna.")
+    if args.device == "mps" and not torch.backends.mps.is_available():
+        parser.error("MPS je izabran, ali nije dostupan.")
+
+    return ExperimentConfig(
+        kodak_dir=args.kodak_dir,
+        results_dir=args.results_dir,
+        device=args.device,
+        model_name=MODEL_NAME,
+        quality=args.quality,
+        global_seed=args.global_seed,
+        n_runs=args.n_runs,
+        max_images=args.max_images,
+        redundancies=tuple(args.redundancies),
+        substitution_rates=tuple(args.substitution_rates),
+        loss_rates=tuple(args.loss_rates),
+        combined_points=tuple(args.combined_points),
+    )
+
+
+def make_trial_seed(
+    config: ExperimentConfig,
+    image_name: str,
+    scenario_name: str,
+    redundancy: float,
+    sub_rate: float,
+    loss_rate: float,
+    run_index: int,
+) -> int:
+    """Creates a stable unique 64-bit seed from the complete trial identity."""
+    identity = {
+        "global_seed": config.global_seed,
+        "image": image_name,
+        "scenario": scenario_name,
+        "redundancy": redundancy,
+        "sub_rate": sub_rate,
+        "loss_rate": loss_rate,
+        "run_index": run_index,
+    }
+    digest = hashlib.sha256(
+        json.dumps(identity, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).digest()
+    return int.from_bytes(digest[:8], byteorder="big", signed=False)
 
 # ============================================================
 # 3. Reproducibilnost
@@ -392,20 +480,20 @@ def deserialize_compressai_bitstream(data: bytes) -> dict[str, Any]:
 TO_TENSOR = transforms.ToTensor()
 
 
-def get_kodak_images() -> list[Path]:
+def get_kodak_images(kodak_dir: Path, max_images: int | None) -> list[Path]:
     """
     Učitava listu Kodak PNG slika.
     """
-    if not KODAK_DIR.exists():
+    if not kodak_dir.exists():
         raise FileNotFoundError(
-            f"Folder '{KODAK_DIR}' ne postoji. "
+            f"Folder '{kodak_dir}' ne postoji. "
             "Prvo pokreni 01_download_kodak.py."
         )
 
-    images = sorted(KODAK_DIR.glob("*.png"))
+    images = sorted(kodak_dir.glob("*.png"))
 
-    if MAX_IMAGES is not None:
-        images = images[:MAX_IMAGES]
+    if max_images is not None:
+        images = images[:max_images]
 
     if not images:
         raise FileNotFoundError("Nema PNG slika u Kodak folderu.")
@@ -415,12 +503,14 @@ def get_kodak_images() -> list[Path]:
     return images
 
 
-def load_image_tensor(img_path: Path) -> tuple[Image.Image, torch.Tensor]:
+def load_image_tensor(
+    img_path: Path, device: torch.device
+) -> tuple[Image.Image, torch.Tensor]:
     """
     Učitava sliku kao RGB PIL sliku i PyTorch tenzor.
     """
     img = Image.open(img_path).convert("RGB")
-    x = TO_TENSOR(img).unsqueeze(0).to(DEVICE)
+    x = TO_TENSOR(img).unsqueeze(0).to(device)
     return img, x
 
 
@@ -577,12 +667,12 @@ def simulate_dna_channel(
 # 7. Priprema CompressAI modela i komprimiranih slika
 # ============================================================
 
-def build_model() -> torch.nn.Module:
+def build_model(quality: int, device: torch.device) -> torch.nn.Module:
     """
     Učitava Minnen2018 pretrained model i priprema ga za compress/decompress.
     """
-    model = mbt2018(quality=QUALITY, pretrained=True)
-    model = model.to(DEVICE).eval()
+    model = mbt2018(quality=quality, pretrained=True)
+    model = model.to(device).eval()
 
     try:
         model.update(force=True)
@@ -626,7 +716,12 @@ class PreparedDNA:
     metadata: Any
 
 
-def prepare_images(model: torch.nn.Module, image_paths: list[Path]) -> list[PreparedImage]:
+def prepare_images(
+    model: torch.nn.Module,
+    image_paths: list[Path],
+    config: ExperimentConfig,
+    device: torch.device,
+) -> list[PreparedImage]:
     """
     Komprimira svaku Kodak sliku samo jednom.
 
@@ -642,7 +737,7 @@ def prepare_images(model: torch.nn.Module, image_paths: list[Path]) -> list[Prep
     for idx, img_path in enumerate(image_paths, start=1):
         print(f"[{idx}/{len(image_paths)}] {img_path.name}")
 
-        img, x = load_image_tensor(img_path)
+        img, x = load_image_tensor(img_path, device)
         width, height = img.size
         num_pixels = width * height
 
@@ -651,8 +746,8 @@ def prepare_images(model: torch.nn.Module, image_paths: list[Path]) -> list[Prep
 
         compressed_bytes = serialize_compressai_bitstream(
             compressed,
-            codec_name=MODEL_NAME,
-            quality=QUALITY,
+            codec_name=config.model_name,
+            quality=config.quality,
         )
 
         compressed_sha256 = hashlib.sha256(compressed_bytes).hexdigest()
@@ -683,8 +778,8 @@ def prepare_images(model: torch.nn.Module, image_paths: list[Path]) -> list[Prep
 
                 psnr_clean=psnr_clean,
 
-                codec_name=MODEL_NAME,
-                quality=QUALITY,
+                codec_name=config.model_name,
+                quality=config.quality,
             )
         )
 
@@ -755,7 +850,7 @@ class Scenario:
     redundancies: list[float]
 
 
-def build_scenarios() -> list[tuple[str, float, float, float]]:
+def build_scenarios(config: ExperimentConfig) -> list[tuple[str, float, float, float]]:
     """
     Vraća listu konkretnih kombinacija:
         scenario_name, redundancy, sub_rate, loss_rate
@@ -772,20 +867,20 @@ def build_scenarios() -> list[tuple[str, float, float, float]]:
     """
     combinations: list[tuple[str, float, float, float]] = []
 
-    for redundancy in REDUNDANCIES:
-        for sub_rate in SUBSTITUTION_RATES:
+    for redundancy in config.redundancies:
+        for sub_rate in config.substitution_rates:
             combinations.append(
                 ("substitution_only", redundancy, sub_rate, 0.0)
             )
 
-    for redundancy in REDUNDANCIES:
-        for loss_rate in LOSS_RATES:
+    for redundancy in config.redundancies:
+        for loss_rate in config.loss_rates:
             combinations.append(
                 ("loss_only", redundancy, 0.0, loss_rate)
             )
 
-    for redundancy in REDUNDANCIES:
-        for sub_rate, loss_rate in COMBINED_POINTS:
+    for redundancy in config.redundancies:
+        for sub_rate, loss_rate in config.combined_points:
             combinations.append(
                 ("combined", redundancy, sub_rate, loss_rate)
             )
@@ -803,7 +898,9 @@ def run_single_trial(
     scenario_name: str,
     sub_rate: float,
     loss_rate: float,
+    run_index: int,
     run_seed: int,
+    device: torch.device,
 ) -> dict[str, Any]:
     """
     Izvršava jedan Monte Carlo prolaz za jednu sliku i jedan skup parametara.
@@ -858,7 +955,7 @@ def run_single_trial(
                     recovered_compressed["shape"],
                 )["x_hat"].clamp(0, 1)
 
-            x_original = image.x_original.to(DEVICE)
+            x_original = image.x_original.to(device)
             psnr_recovered = calc_psnr(x_original, x_hat)
 
             degradation_db = image.psnr_clean - psnr_recovered
@@ -893,6 +990,7 @@ def run_single_trial(
         "sub_rate_pct": sub_rate * 100.0,
         "loss_rate": loss_rate,
         "loss_rate_pct": loss_rate * 100.0,
+        "run_index": run_index,
         "run_seed": run_seed,
 
         # Kompresijski dio
@@ -1049,27 +1147,36 @@ def create_legacy_error_csv(summary_df: pd.DataFrame) -> pd.DataFrame:
 # 11. Glavni program
 # ============================================================
 
-def main() -> None:
-    set_reproducibility()
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+def main(argv: list[str] | None = None) -> None:
+    config = parse_args(argv)
+    device = torch.device(config.device)
+    set_reproducibility(config.global_seed)
+    config.results_dir.mkdir(parents=True, exist_ok=True)
+
+    config_path = config.results_dir / "error_simulation_config.json"
+    config_path.write_text(
+        json.dumps(config.to_dict(), indent=2, sort_keys=True), encoding="utf-8"
+    )
 
     print("=" * 70)
     print("DNA error simulation za AI kompresiju i DNA Fountain storage")
     print("=" * 70)
-    print(f"Device: {DEVICE}")
-    print(f"Model: {MODEL_NAME}, quality={QUALITY}")
-    print(f"Redundancies: {REDUNDANCIES}")
-    print(f"N_RUNS: {N_RUNS}")
-    print(f"Kodak folder: {KODAK_DIR}")
-    print(f"Results folder: {RESULTS_DIR}")
+    print(f"Device: {device}")
+    print(f"Model: {config.model_name}, quality={config.quality}")
+    print(f"Redundancies: {list(config.redundancies)}")
+    print(f"N_RUNS: {config.n_runs}")
+    print(f"Global seed: {config.global_seed}")
+    print(f"Kodak folder: {config.kodak_dir}")
+    print(f"Results folder: {config.results_dir}")
+    print(f"Config: {config_path}")
     print("=" * 70)
 
-    image_paths = get_kodak_images()
+    image_paths = get_kodak_images(config.kodak_dir, config.max_images)
 
-    model = build_model()
+    model = build_model(config.quality, device)
 
-    prepared_images = prepare_images(model, image_paths)
-    prepared_dna_all = prepare_dna_for_images(prepared_images, REDUNDANCIES)
+    prepared_images = prepare_images(model, image_paths, config, device)
+    prepared_dna_all = prepare_dna_for_images(prepared_images, list(config.redundancies))
 
     # Mapa da brzo pronađemo DNA zapis za datu sliku i redundanciju.
     dna_by_key: dict[tuple[str, float], PreparedDNA] = {
@@ -1077,12 +1184,12 @@ def main() -> None:
         for item in prepared_dna_all
     }
 
-    scenario_combinations = build_scenarios()
+    scenario_combinations = build_scenarios(config)
 
     total_trials = (
         len(image_paths)
         * len(scenario_combinations)
-        * len(RUN_SEEDS)
+        * config.n_runs
     )
 
     print("\n" + "=" * 70)
@@ -1092,6 +1199,7 @@ def main() -> None:
     print("=" * 70)
 
     rows: list[dict[str, Any]] = []
+    used_trial_seeds: set[int] = set()
     trial_counter = 0
 
     for scenario_name, redundancy, sub_rate, loss_rate in scenario_combinations:
@@ -1108,7 +1216,21 @@ def main() -> None:
         for img_path in image_paths:
             prepared_dna = dna_by_key[(img_path.name, redundancy)]
 
-            for run_seed in RUN_SEEDS:
+            for run_index in range(config.n_runs):
+                run_seed = make_trial_seed(
+                    config=config,
+                    image_name=img_path.name,
+                    scenario_name=scenario_name,
+                    redundancy=redundancy,
+                    sub_rate=sub_rate,
+                    loss_rate=loss_rate,
+                    run_index=run_index,
+                )
+                if run_seed in used_trial_seeds:
+                    raise RuntimeError(
+                        "Detektovana je kolizija izvedenih trial seed vrijednosti."
+                    )
+                used_trial_seeds.add(run_seed)
                 trial_counter += 1
                 scenario_trials += 1
 
@@ -1118,7 +1240,9 @@ def main() -> None:
                     scenario_name=scenario_name,
                     sub_rate=sub_rate,
                     loss_rate=loss_rate,
+                    run_index=run_index,
                     run_seed=run_seed,
+                    device=device,
                 )
 
                 rows.append(row)
@@ -1142,17 +1266,17 @@ def main() -> None:
 
     per_run_df = pd.DataFrame(rows)
 
-    per_run_path = RESULTS_DIR / "error_simulation_per_run.csv"
+    per_run_path = config.results_dir / "error_simulation_per_run.csv"
     per_run_df.to_csv(per_run_path, index=False)
 
     summary_df = summarize_results(per_run_df)
 
-    summary_path = RESULTS_DIR / "error_simulation_summary.csv"
+    summary_path = config.results_dir / "error_simulation_summary.csv"
     summary_df.to_csv(summary_path, index=False)
 
     legacy_df = create_legacy_error_csv(summary_df)
 
-    legacy_path = RESULTS_DIR / "error_simulation.csv"
+    legacy_path = config.results_dir / "error_simulation.csv"
     legacy_df.to_csv(legacy_path, index=False)
 
     print("\n" + "=" * 70)

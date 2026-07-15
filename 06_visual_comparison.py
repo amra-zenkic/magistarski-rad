@@ -1,82 +1,157 @@
-import torch
-import matplotlib.pyplot as plt
-import matplotlib.gridspec as gridspec
-from PIL import Image
-import torchvision.transforms as transforms
-import os
-from compressai.zoo import mbt2018
+from __future__ import annotations
+
+import math
+from pathlib import Path
 import random
-from dna_codec import encode_to_dna, decode_from_dna
-import pickle
 
-NUCLEOTIDES = list('ATCG')
+import matplotlib.pyplot as plt
+import numpy as np
+import torch
+from compressai.zoo import mbt2018
+from PIL import Image
+from torchvision import transforms
 
-def introduce_errors(oligos, sub_rate, seed=42):
+from dna_codec import decode_from_dna, encode_to_dna
+from compressai_bitstream import (
+    deserialize_compressai_bitstream,
+    serialize_compressai_bitstream,
+)
+
+
+IMAGE_PATH = Path("kodak/kodim07.png")
+OUTPUT_PATH = Path("results/figures/visual_comparison.png")
+QUALITY = 3
+REDUNDANCY = 3.0
+SUBSTITUTION_RATE = 0.003
+CHANNEL_SEED = 42
+MODEL_NAME = "minnen2018"
+
+
+def introduce_substitutions(
+    oligos: list[str], sub_rate: float, seed: int
+) -> tuple[list[str], int]:
+    """Apply the same independent, uniform substitution model as experiment 04."""
     rng = random.Random(seed)
-    result = []
+    nucleotides = ("A", "T", "C", "G")
+    mutated: list[str] = []
+    substitution_count = 0
     for oligo in oligos:
-        new = []
+        bases: list[str] = []
         for base in oligo:
             if rng.random() < sub_rate:
-                new.append(rng.choice([b for b in NUCLEOTIDES if b != base]))
+                bases.append(rng.choice([item for item in nucleotides if item != base]))
+                substitution_count += 1
             else:
-                new.append(base)
-        result.append(''.join(new))
-    return result
+                bases.append(base)
+        mutated.append("".join(bases))
+    return mutated, substitution_count
 
-def tensor_to_img(t):
-    return t.squeeze(0).permute(1, 2, 0).clamp(0, 1).numpy()
 
-# Koristi jednu reprezentativnu sliku
-img_path = "kodak/kodim07.png"
-model = mbt2018(quality=3, pretrained=True).eval()
+def calc_psnr(original: torch.Tensor, reconstructed: torch.Tensor) -> float:
+    mse = torch.mean((original - reconstructed) ** 2).item()
+    return 100.0 if mse == 0 else -10.0 * math.log10(mse)
 
-img = Image.open(img_path).convert("RGB")
-x = transforms.ToTensor()(img).unsqueeze(0)
 
-# Kompresija bez grešaka
-with torch.no_grad():
-    out_clean = model(x)
-x_hat_clean = out_clean["x_hat"].clamp(0, 1)
+def tensor_to_image(tensor: torch.Tensor) -> np.ndarray:
+    return (
+        tensor.detach().cpu().squeeze(0).permute(1, 2, 0).clamp(0, 1).numpy()
+    )
 
-# DNA pipeline s greškom 0.003
-with torch.no_grad():
-    compressed = model.compress(x)
-compressed_bytes = pickle.dumps(compressed)
-original_len = len(compressed_bytes)
-oligos, num_chunks = encode_to_dna(compressed_bytes, redundancy=3.0)
-oligos_err = introduce_errors(oligos, sub_rate=0.003)
 
-from dna_codec import decode_from_dna
-recovered_bytes = decode_from_dna(oligos_err, num_chunks)
-try:
-    rec = pickle.loads(recovered_bytes[:original_len])
+def main() -> None:
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    model = mbt2018(quality=QUALITY, pretrained=True).to(device).eval()
+    try:
+        model.update(force=True)
+    except TypeError:
+        model.update()
+
+    image = Image.open(IMAGE_PATH).convert("RGB")
+    original = transforms.ToTensor()(image).unsqueeze(0).to(device)
+    width, height = image.size
+
+    # Use the real entropy-coded reconstruction for the clean comparison.
     with torch.no_grad():
-        x_hat_err = model.decompress(rec['strings'], rec['shape'])['x_hat'].clamp(0, 1)
-    dna_ok = True
-except:
-    x_hat_err = torch.zeros_like(x)
-    dna_ok = False
+        compressed = model.compress(original)
+        clean = model.decompress(
+            compressed["strings"], compressed["shape"]
+        )["x_hat"].clamp(0, 1)
 
-# Grafikon
-fig, axes = plt.subplots(1, 3, figsize=(15, 5))
-fig.suptitle("Vizualna usporedba — kodim07.png (Minnen2018, quality=3)", fontsize=13, fontweight="bold")
+    serialized = serialize_compressai_bitstream(
+        compressed, codec_name=MODEL_NAME, quality=QUALITY
+    )
+    serialized_bpp = len(serialized) * 8.0 / (width * height)
+    clean_psnr = calc_psnr(original, clean)
 
-axes[0].imshow(tensor_to_img(x))
-axes[0].set_title("Original\n(768×512, lossless)", fontsize=11)
-axes[0].axis("off")
+    oligos, metadata = encode_to_dna(
+        serialized, redundancy=REDUNDANCY, verbose=False
+    )
+    errored_oligos, substitution_count = introduce_substitutions(
+        oligos, sub_rate=SUBSTITUTION_RATE, seed=CHANNEL_SEED
+    )
+    decode_result = decode_from_dna(errored_oligos, metadata, verbose=False)
 
-axes[1].imshow(tensor_to_img(x_hat_clean))
-axes[1].set_title("AI kompresija bez DNA grešaka\n(BPP≈0.29, PSNR≈31.3 dB)", fontsize=11)
-axes[1].axis("off")
+    recovered = None
+    recovered_psnr = None
+    if decode_result.success and decode_result.data is not None:
+        recovered_compressed = deserialize_compressai_bitstream(decode_result.data)
+        with torch.no_grad():
+            recovered = model.decompress(
+                recovered_compressed["strings"], recovered_compressed["shape"]
+            )["x_hat"].clamp(0, 1)
+        recovered_psnr = calc_psnr(original, recovered)
 
-label = "AI kompresija + DNA (sub_rate=0.3%)\nPSNR≈31.3 dB — bez degradacije" if dna_ok else "DNA rekonstrukcija neuspješna"
-axes[2].imshow(tensor_to_img(x_hat_err))
-axes[2].set_title(label, fontsize=11)
-axes[2].axis("off")
+    fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+    fig.suptitle(
+        f"Vizualna usporedba — {IMAGE_PATH.name} (Minnen2018, quality={QUALITY})",
+        fontsize=13, fontweight="bold",
+    )
 
-plt.tight_layout()
-os.makedirs("results/figures", exist_ok=True)
-plt.savefig("results/figures/visual_comparison.png", dpi=200, bbox_inches="tight")
-plt.close()
-print("Slika snimljena: results/figures/visual_comparison.png")
+    axes[0].imshow(tensor_to_image(original))
+    axes[0].set_title(f"Original\n({width}×{height})", fontsize=11)
+
+    axes[1].imshow(tensor_to_image(clean))
+    axes[1].set_title(
+        f"AI kompresija\nBPP={serialized_bpp:.3f}, PSNR={clean_psnr:.2f} dB",
+        fontsize=11,
+    )
+
+    if recovered is not None and recovered_psnr is not None:
+        axes[2].imshow(tensor_to_image(recovered))
+        axes[2].set_title(
+            f"AI + DNA, supstitucije={SUBSTITUTION_RATE * 100:.1f}%\n"
+            f"uspješna rekonstrukcija, PSNR={recovered_psnr:.2f} dB",
+            fontsize=11,
+        )
+    else:
+        axes[2].imshow(np.full((height, width, 3), 0.92))
+        axes[2].text(
+            0.5, 0.5, "Nema rekonstruisane slike",
+            transform=axes[2].transAxes, ha="center", va="center",
+            fontsize=13, color="#9B1C1C",
+        )
+        axes[2].set_title(
+            f"AI + DNA, supstitucije={SUBSTITUTION_RATE * 100:.1f}%\n"
+            f"neuspjeh ({decode_result.stats.decoded_chunks}/{metadata.num_chunks} chunkova)",
+            fontsize=11,
+        )
+
+    for axis in axes:
+        axis.axis("off")
+
+    fig.text(
+        0.5, 0.015,
+        f"Oligi: {len(oligos)} | supstituisane baze: {substitution_count} | "
+        f"CRC-validni oligi: {decode_result.stats.valid_oligos}",
+        ha="center", fontsize=9,
+    )
+    fig.tight_layout(rect=(0, 0.04, 1, 0.94))
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(OUTPUT_PATH, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Slika snimljena: {OUTPUT_PATH}")
+
+
+if __name__ == "__main__":
+    main()

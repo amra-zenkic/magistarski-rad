@@ -1,5 +1,5 @@
 """
-03_dna_codec.py
+dna_codec.py
 
 Simulacijski DNA Fountain kodek za potrebe magistarskog rada.
 
@@ -7,7 +7,7 @@ Ovaj modul implementira end-to-end dio koji pretvara binarne podatke
 u DNA oligo-sekvence i zatim pokušava rekonstruisati originalni bitstream.
 
 Namjena modula:
-    - koristiti se u 04_error_simulation.py
+    - koristiti se u 04_dna_error_simulation.py
     - analizirati otpornost DNA-storage sistema na greške
     - omogućiti jasnu statistiku uspjeha/neuspjeha dekodiranja
 
@@ -273,7 +273,7 @@ class DNAEncodingMetadata:
 class DNADecodeStats:
     """
     Statistika procesa dekodiranja.
-    Ove vrijednosti su korisne za 04_error_simulation.py i za rezultate rada.
+    Ove vrijednosti su korisne za 04_dna_error_simulation.py i za rezultate rada.
     """
     total_oligos: int
     valid_oligos: int
