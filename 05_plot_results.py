@@ -1,8 +1,9 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
+
+from statistics_utils import wilson_interval
 
 
 RESULTS_DIR = Path("results")
@@ -22,21 +23,6 @@ LABELS = {
     "minnen2018": "Minnen2018 (Joint Autoregressive)",
     "jpeg": "JPEG (baseline)",
 }
-
-
-def wilson_interval(successes: pd.Series, trials: pd.Series) -> tuple[np.ndarray, np.ndarray]:
-    """Return the 95% Wilson confidence interval for binomial proportions."""
-    z = 1.959963984540054
-    n = trials.to_numpy(dtype=float)
-    p = successes.to_numpy(dtype=float) / n
-    denominator = 1.0 + (z * z / n)
-    center = (p + z * z / (2.0 * n)) / denominator
-    margin = (
-        z
-        * np.sqrt((p * (1.0 - p) / n) + (z * z / (4.0 * n * n)))
-        / denominator
-    )
-    return np.clip(center - margin, 0.0, 1.0), np.clip(center + margin, 0.0, 1.0)
 
 
 def load_results() -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -88,7 +74,16 @@ def main() -> None:
     redundancies = sorted(errors["redundancy"].unique())
     for index, redundancy in enumerate(redundancies):
         data = errors[errors["redundancy"] == redundancy].sort_values("sub_pct")
-        lower, upper = wilson_interval(data["successes"], data["n_trials"])
+        if {"success_rate_ci95_low", "success_rate_ci95_high"} <= set(data.columns):
+            lower = data["success_rate_ci95_low"].to_numpy(dtype=float)
+            upper = data["success_rate_ci95_high"].to_numpy(dtype=float)
+        else:
+            intervals = [
+                wilson_interval(int(successes), int(trials))
+                for successes, trials in zip(data["successes"], data["n_trials"])
+            ]
+            lower = [interval[0] for interval in intervals]
+            upper = [interval[1] for interval in intervals]
         success_pct = data["success_rate"].to_numpy(dtype=float) * 100.0
         x = data["sub_pct"].to_numpy(dtype=float)
         color = color_map(index / max(len(redundancies) - 1, 1))

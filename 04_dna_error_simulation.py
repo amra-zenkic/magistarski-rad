@@ -29,6 +29,9 @@ Glavni izlazi:
     results/error_simulation_per_run.csv
         Detaljni rezultati za svaku sliku, svaki seed i svaki scenario.
 
+    results/error_simulation_per_image.csv
+        Stopa uspjeha i 95% Wilson interval za svaku pojedinačnu sliku.
+
     results/error_simulation_summary.csv
         Agregirani rezultati po scenariju, sub_rate, loss_rate i redundanciji.
 
@@ -67,6 +70,7 @@ from torchvision import transforms
 from compressai.zoo import mbt2018
 
 from experiment_seeding import derive_trial_seed
+from statistics_utils import wilson_interval
 
 
 # ============================================================
@@ -1030,56 +1034,101 @@ def run_single_trial(
 # 10. Agregacija rezultata
 # ============================================================
 
-def summarize_results(per_run_df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Agregira rezultate po scenariju, redundanciji, sub_rate i loss_rate.
+GROUP_COLUMNS = [
+    "scenario",
+    "redundancy",
+    "sub_rate",
+    "sub_rate_pct",
+    "loss_rate",
+    "loss_rate_pct",
+]
 
-    success_rate je stvarna stopa uspješnosti:
-        broj uspješnih end-to-end rekonstrukcija / broj pokušaja
-    """
-    grouped = per_run_df.groupby(
-        ["scenario", "redundancy", "sub_rate", "sub_rate_pct", "loss_rate", "loss_rate_pct"],
-        as_index=False,
-    )
 
-    summary = grouped.agg(
+def add_confidence_intervals(dataframe: pd.DataFrame) -> pd.DataFrame:
+    """Dodaje 95% Wilson granice iz successes i n_trials kolona."""
+    result = dataframe.copy()
+    intervals = [
+        wilson_interval(int(successes), int(trials))
+        for successes, trials in zip(result["successes"], result["n_trials"])
+    ]
+    result["success_rate_ci95_low"] = [interval[0] for interval in intervals]
+    result["success_rate_ci95_high"] = [interval[1] for interval in intervals]
+    return result
+
+
+def summarize_per_image(per_run_df: pd.DataFrame) -> pd.DataFrame:
+    """Agregira Monte Carlo ponavljanja zasebno za svaku sliku i uslov."""
+    group_columns = ["image", "codec", "quality", *GROUP_COLUMNS]
+    per_image = per_run_df.groupby(group_columns, as_index=False).agg(
         n_trials=("end_to_end_success", "count"),
         successes=("end_to_end_success", "sum"),
         success_rate=("end_to_end_success", "mean"),
+        psnr_clean=("psnr_clean", "first"),
+        psnr_recovered_mean=("psnr_recovered", "mean"),
+        compressed_bytes=("compressed_bytes", "first"),
+        compressed_bpp_serialized=("compressed_bpp_serialized", "first"),
+        num_chunks=("num_chunks", "first"),
+        generated_oligos=("generated_oligos", "first"),
+        dna_acceptance_rate=("dna_acceptance_rate", "first"),
+        valid_oligos_mean=("valid_oligos", "mean"),
+        valid_oligos_std=("valid_oligos", "std"),
+        discarded_checksum_mean=("discarded_checksum", "mean"),
+        decoded_chunks_mean=("decoded_chunks", "mean"),
+        substitutions_mean=("substitutions", "mean"),
+        lost_oligos_mean=("lost_oligos", "mean"),
+        trial_time_sec_mean=("trial_time_sec", "mean"),
+    )
+    per_image = add_confidence_intervals(per_image)
+    numeric_columns = per_image.select_dtypes(include=[np.number]).columns
+    per_image[numeric_columns] = per_image[numeric_columns].round(6)
+    return per_image.sort_values([*GROUP_COLUMNS, "image"])
 
+
+def summarize_results(
+    per_run_df: pd.DataFrame, per_image_df: pd.DataFrame
+) -> pd.DataFrame:
+    """Agregira rezultate i izvještava pooled i između-slika statistiku."""
+    grouped = per_run_df.groupby(GROUP_COLUMNS, as_index=False)
+    summary = grouped.agg(
+        n_trials=("end_to_end_success", "count"),
+        n_images=("image", "nunique"),
+        successes=("end_to_end_success", "sum"),
+        success_rate=("end_to_end_success", "mean"),
         psnr_clean_mean=("psnr_clean", "mean"),
         psnr_recovered_mean=("psnr_recovered", "mean"),
         degradation_db_mean=("degradation_db", "mean"),
-
         compressed_bytes_mean=("compressed_bytes", "mean"),
         compressed_bpp_serialized_mean=("compressed_bpp_serialized", "mean"),
-
         num_chunks_mean=("num_chunks", "mean"),
         generated_oligos_mean=("generated_oligos", "mean"),
         attempted_seeds_mean=("attempted_seeds", "mean"),
         dna_acceptance_rate_mean=("dna_acceptance_rate", "mean"),
-
         oligos_after_loss_mean=("oligos_after_loss", "mean"),
         lost_oligos_mean=("lost_oligos", "mean"),
         substitutions_mean=("substitutions", "mean"),
         substituted_oligos_mean=("substituted_oligos", "mean"),
-
         valid_oligos_mean=("valid_oligos", "mean"),
         discarded_checksum_mean=("discarded_checksum", "mean"),
         decoded_chunks_mean=("decoded_chunks", "mean"),
-
         theoretical_oligo_survival_mean=("theoretical_oligo_survival", "mean"),
         expected_valid_with_loss_mean=("expected_valid_with_loss", "mean"),
-
         trial_time_sec_mean=("trial_time_sec", "mean"),
     )
+    summary = add_confidence_intervals(summary)
 
-    numeric_cols = summary.select_dtypes(include=[np.number]).columns
-    summary[numeric_cols] = summary[numeric_cols].round(6)
-
-    return summary.sort_values(
-        ["scenario", "redundancy", "sub_rate", "loss_rate"]
+    image_variation = per_image_df.groupby(GROUP_COLUMNS, as_index=False).agg(
+        image_success_rate_mean=("success_rate", "mean"),
+        image_success_rate_std=("success_rate", "std"),
+        image_success_rate_min=("success_rate", "min"),
+        image_success_rate_max=("success_rate", "max"),
     )
+    summary = summary.merge(
+        image_variation, on=GROUP_COLUMNS, how="left", validate="one_to_one"
+    )
+
+    numeric_columns = summary.select_dtypes(include=[np.number]).columns
+    summary[numeric_columns] = summary[numeric_columns].round(6)
+    return summary.sort_values(["scenario", "redundancy", "sub_rate", "loss_rate"])
 
 
 def create_legacy_error_csv(summary_df: pd.DataFrame) -> pd.DataFrame:
@@ -1247,7 +1296,11 @@ def main(argv: list[str] | None = None) -> None:
     per_run_path = config.results_dir / "error_simulation_per_run.csv"
     per_run_df.to_csv(per_run_path, index=False)
 
-    summary_df = summarize_results(per_run_df)
+    per_image_df = summarize_per_image(per_run_df)
+    per_image_path = config.results_dir / "error_simulation_per_image.csv"
+    per_image_df.to_csv(per_image_path, index=False)
+
+    summary_df = summarize_results(per_run_df, per_image_df)
 
     summary_path = config.results_dir / "error_simulation_summary.csv"
     summary_df.to_csv(summary_path, index=False)
@@ -1260,6 +1313,7 @@ def main(argv: list[str] | None = None) -> None:
     print("\n" + "=" * 70)
     print("Gotovo.")
     print(f"Detaljni rezultati: {per_run_path}")
+    print(f"Rezultati po slikama: {per_image_path}")
     print(f"Agregirani rezultati: {summary_path}")
     print(f"Kompatibilni CSV: {legacy_path}")
     print("=" * 70)
