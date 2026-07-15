@@ -73,6 +73,20 @@ class DNAFountainTests(unittest.TestCase):
             self.assertEqual(len(oligo), OLIGO_BASES)
             self.assertEqual(validate_oligo(oligo), (True, None))
 
+    def test_degree_histograms_match_encoder_totals(self) -> None:
+        self.assertEqual(
+            sum(self.metadata.attempted_degree_counts.values()),
+            self.metadata.attempted_seeds,
+        )
+        self.assertEqual(
+            sum(self.metadata.accepted_degree_counts.values()),
+            self.metadata.generated_oligos,
+        )
+        self.assertTrue(
+            set(self.metadata.accepted_degree_counts)
+            <= set(self.metadata.attempted_degree_counts)
+        )
+
     def test_single_base_corruption_is_rejected_by_crc(self) -> None:
         alternatives = {"A": "T", "T": "C", "C": "G", "G": "A"}
         corrupted = [alternatives[oligo[0]] + oligo[1:] for oligo in self.oligos]

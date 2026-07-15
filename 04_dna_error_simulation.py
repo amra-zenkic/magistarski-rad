@@ -35,6 +35,12 @@ Glavni izlazi:
     results/error_simulation_summary.csv
         Agregirani rezultati po scenariju, sub_rate, loss_rate i redundanciji.
 
+    results/dna_storage_overhead.csv
+        Trošak redundancije, framing-a, filtriranja i ukupnog broja baza.
+
+    results/dna_degree_analysis.csv
+        Teorijska, pokušana i prihvaćena distribucija stepena dropleta.
+
     results/error_simulation.csv
         Kompatibilni sažetak za starije plotting skripte:
         substitution_only + redundancy=3.0.
@@ -83,6 +89,7 @@ from dna_codec import (
     PAYLOAD_BYTES,
     decode_from_dna,
     encode_to_dna,
+    robust_soliton_distribution,
     theoretical_oligo_survival_probability,
 )
 
@@ -817,6 +824,146 @@ def prepare_dna_for_images(
     return prepared_dna
 
 
+def create_degree_analysis(prepared_dna: list[PreparedDNA]) -> pd.DataFrame:
+    """Compares theoretical, attempted, and accepted Fountain degree distributions."""
+    rows: list[dict[str, Any]] = []
+    for item in prepared_dna:
+        metadata = item.metadata
+        theoretical = robust_soliton_distribution(
+            metadata.num_chunks, metadata.soliton_c, metadata.soliton_delta
+        )
+        for degree, theoretical_probability in enumerate(theoretical, start=1):
+            key = str(degree)
+            attempted_count = metadata.attempted_degree_counts.get(key, 0)
+            accepted_count = metadata.accepted_degree_counts.get(key, 0)
+            attempted_fraction = attempted_count / metadata.attempted_seeds
+            accepted_fraction = accepted_count / metadata.generated_oligos
+            rows.append({
+                "image": item.image.image_name,
+                "redundancy": item.redundancy,
+                "num_chunks": metadata.num_chunks,
+                "degree": degree,
+                "theoretical_probability": theoretical_probability,
+                "attempted_count": attempted_count,
+                "attempted_fraction": attempted_fraction,
+                "accepted_count": accepted_count,
+                "accepted_fraction": accepted_fraction,
+                "acceptance_rate_for_degree": (
+                    accepted_count / attempted_count if attempted_count else np.nan
+                ),
+                "accepted_minus_theoretical": (
+                    accepted_fraction - theoretical_probability
+                ),
+            })
+
+    result = pd.DataFrame(rows)
+    numeric_columns = result.select_dtypes(include=[np.number]).columns
+    result[numeric_columns] = result[numeric_columns].round(8)
+    return result.sort_values(["image", "redundancy", "degree"])
+
+
+def create_storage_overhead_analysis(
+    prepared_dna: list[PreparedDNA], degree_analysis: pd.DataFrame
+) -> pd.DataFrame:
+    """Calculates coding, framing, filtering, and synthesis overhead per DNA pool."""
+    rows: list[dict[str, Any]] = []
+    for item in prepared_dna:
+        metadata = item.metadata
+        degree_rows = degree_analysis[
+            (degree_analysis["image"] == item.image.image_name)
+            & (degree_analysis["redundancy"] == item.redundancy)
+        ]
+        attempted_tv_distance = 0.5 * (
+            degree_rows["attempted_fraction"]
+            - degree_rows["theoretical_probability"]
+        ).abs().sum()
+        accepted_tv_distance = 0.5 * (
+            degree_rows["accepted_fraction"]
+            - degree_rows["theoretical_probability"]
+        ).abs().sum()
+
+        useful_bits = metadata.original_data_len * 8
+        padded_source_bytes = metadata.num_chunks * metadata.payload_bytes
+        total_synthesized_bases = metadata.generated_oligos * metadata.oligo_bases
+        total_frame_capacity_bits = total_synthesized_bases * 2
+        payload_capacity_bytes = metadata.generated_oligos * metadata.payload_bytes
+        rejected_total = (
+            metadata.rejected_gc
+            + metadata.rejected_homopolymer
+            + metadata.rejected_other
+        )
+
+        attempted_degree_mean = sum(
+            int(degree) * count
+            for degree, count in metadata.attempted_degree_counts.items()
+        ) / metadata.attempted_seeds
+        accepted_degree_mean = sum(
+            int(degree) * count
+            for degree, count in metadata.accepted_degree_counts.items()
+        ) / metadata.generated_oligos
+
+        rows.append({
+            "image": item.image.image_name,
+            "redundancy": item.redundancy,
+            "compressed_bytes": metadata.original_data_len,
+            "useful_bits": useful_bits,
+            "num_chunks": metadata.num_chunks,
+            "payload_bytes_per_chunk": metadata.payload_bytes,
+            "padding_bytes": metadata.padding_bytes,
+            "padded_source_bytes": padded_source_bytes,
+            "generated_oligos": metadata.generated_oligos,
+            "attempted_candidates": metadata.attempted_seeds,
+            "rejected_candidates": rejected_total,
+            "candidate_acceptance_rate": (
+                metadata.generated_oligos / metadata.attempted_seeds
+            ),
+            "rejected_gc": metadata.rejected_gc,
+            "rejected_homopolymer": metadata.rejected_homopolymer,
+            "rejected_other": metadata.rejected_other,
+            "nominal_fountain_redundancy": (
+                metadata.generated_oligos / metadata.num_chunks
+            ),
+            "payload_capacity_bytes": payload_capacity_bytes,
+            "fountain_payload_overhead_ratio": (
+                payload_capacity_bytes / padded_source_bytes
+            ),
+            "oligo_bases": metadata.oligo_bases,
+            "index_bases_per_oligo": metadata.index_bits / 2,
+            "checksum_bases_per_oligo": metadata.checksum_bits / 2,
+            "payload_bases_per_oligo": metadata.payload_bits / 2,
+            "framing_overhead_fraction": (
+                (metadata.index_bits + metadata.checksum_bits)
+                / (metadata.oligo_bases * 2)
+            ),
+            "total_synthesized_bases": total_synthesized_bases,
+            "total_frame_capacity_bits": total_frame_capacity_bits,
+            "useful_bits_per_nucleotide": useful_bits / total_synthesized_bases,
+            "bases_per_compressed_byte": (
+                total_synthesized_bases / metadata.original_data_len
+            ),
+            "physical_capacity_expansion_ratio": (
+                total_frame_capacity_bits / useful_bits
+            ),
+            "attempted_degree_mean": attempted_degree_mean,
+            "accepted_degree_mean": accepted_degree_mean,
+            "attempted_degree1_fraction": (
+                metadata.attempted_degree_counts.get("1", 0)
+                / metadata.attempted_seeds
+            ),
+            "accepted_degree1_fraction": (
+                metadata.accepted_degree_counts.get("1", 0)
+                / metadata.generated_oligos
+            ),
+            "attempted_vs_theoretical_tv_distance": attempted_tv_distance,
+            "accepted_vs_theoretical_tv_distance": accepted_tv_distance,
+        })
+
+    result = pd.DataFrame(rows)
+    numeric_columns = result.select_dtypes(include=[np.number]).columns
+    result[numeric_columns] = result[numeric_columns].round(8)
+    return result.sort_values(["image", "redundancy"])
+
+
 # ============================================================
 # 8. Definicija eksperimentalnih scenarija
 # ============================================================
@@ -1205,6 +1352,16 @@ def main(argv: list[str] | None = None) -> None:
     prepared_images = prepare_images(model, image_paths, config, device)
     prepared_dna_all = prepare_dna_for_images(prepared_images, list(config.redundancies))
 
+    degree_analysis_df = create_degree_analysis(prepared_dna_all)
+    degree_analysis_path = config.results_dir / "dna_degree_analysis.csv"
+    degree_analysis_df.to_csv(degree_analysis_path, index=False)
+
+    storage_overhead_df = create_storage_overhead_analysis(
+        prepared_dna_all, degree_analysis_df
+    )
+    storage_overhead_path = config.results_dir / "dna_storage_overhead.csv"
+    storage_overhead_df.to_csv(storage_overhead_path, index=False)
+
     # Mapa da brzo pronađemo DNA zapis za datu sliku i redundanciju.
     dna_by_key: dict[tuple[str, float], PreparedDNA] = {
         (item.image.image_name, item.redundancy): item
@@ -1315,6 +1472,8 @@ def main(argv: list[str] | None = None) -> None:
     print(f"Detaljni rezultati: {per_run_path}")
     print(f"Rezultati po slikama: {per_image_path}")
     print(f"Agregirani rezultati: {summary_path}")
+    print(f"Storage overhead: {storage_overhead_path}")
+    print(f"Analiza stepena: {degree_analysis_path}")
     print(f"Kompatibilni CSV: {legacy_path}")
     print("=" * 70)
 

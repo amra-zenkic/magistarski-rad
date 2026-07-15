@@ -243,6 +243,8 @@ class DNAEncodingMetadata:
     rejected_gc: int
     rejected_homopolymer: int
     rejected_other: int
+    attempted_degree_counts: dict[str, int]
+    accepted_degree_counts: dict[str, int]
 
     oligo_bases: int = OLIGO_BASES
     index_bits: int = INDEX_BITS
@@ -253,6 +255,8 @@ class DNAEncodingMetadata:
     gc_max: float = DEFAULT_CONFIG.gc_max
     max_homopolymer: int = DEFAULT_CONFIG.max_homopolymer
     whitening_seed: int = WHITENING_SEED
+    soliton_c: float = DEFAULT_CONFIG.soliton_c
+    soliton_delta: float = DEFAULT_CONFIG.soliton_delta
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -751,6 +755,8 @@ def encode_to_dna(
     rejected_gc = 0
     rejected_homopolymer = 0
     rejected_other = 0
+    attempted_degree_counts: dict[str, int] = {}
+    accepted_degree_counts: dict[str, int] = {}
 
     max_attempts = max(
         target_oligos,
@@ -761,6 +767,10 @@ def encode_to_dna(
     attempts = 0
 
     while len(oligos) < target_oligos and attempts < max_attempts:
+        degree_key = str(get_degree(num_chunks, seed, config))
+        attempted_degree_counts[degree_key] = (
+            attempted_degree_counts.get(degree_key, 0) + 1
+        )
         frame = build_droplet_frame(seed, chunks, config)
         oligo = bytes_to_dna(frame)
 
@@ -781,6 +791,7 @@ def encode_to_dna(
                 continue
 
         oligos.append(oligo)
+        accepted_degree_counts[degree_key] = accepted_degree_counts.get(degree_key, 0) + 1
         seed += 1
 
     if len(oligos) < target_oligos:
@@ -807,6 +818,8 @@ def encode_to_dna(
         rejected_gc=rejected_gc,
         rejected_homopolymer=rejected_homopolymer,
         rejected_other=rejected_other,
+        attempted_degree_counts=attempted_degree_counts,
+        accepted_degree_counts=accepted_degree_counts,
 
         oligo_bases=config.oligo_bases,
         index_bits=config.index_bits,
@@ -817,6 +830,8 @@ def encode_to_dna(
         gc_max=config.gc_max,
         max_homopolymer=config.max_homopolymer,
         whitening_seed=WHITENING_SEED,
+        soliton_c=config.soliton_c,
+        soliton_delta=config.soliton_delta,
     )
 
     if verbose:

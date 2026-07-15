@@ -26,7 +26,7 @@ python3 -m unittest discover -s tests -v
 A successful run ends with output similar to:
 
 ```text
-Ran 27 tests
+Ran 28 tests
 
 OK
 ```
@@ -56,3 +56,20 @@ The error simulation writes three analysis levels:
 
 The confidence interval columns are `success_rate_ci95_low` and
 `success_rate_ci95_high`. Bounds are stored as proportions from 0 to 1.
+
+The DNA encoding stage also writes:
+
+- `dna_storage_overhead.csv`: one row per image and redundancy with padding,
+  Fountain, framing, filtering, synthesis-base, and coding-density metrics.
+- `dna_degree_analysis.csv`: one row per image, redundancy, and Fountain degree
+  with theoretical, attempted, and accepted probabilities and degree-specific
+  acceptance rates.
+
+`useful_bits_per_nucleotide` reports the serialized compressed bits divided by
+all synthesized oligo bases. Primer and metadata bases are not modeled, so this
+is a simulated coding-density value rather than practical wet-lab density.
+
+The total-variation distance columns compare empirical attempted/accepted
+degree distributions with the configured robust soliton distribution. A larger
+accepted-distance value indicates that GC or homopolymer filtering changed the
+degree distribution more strongly.
