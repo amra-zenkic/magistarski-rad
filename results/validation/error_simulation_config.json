@@ -1,0 +1,25 @@
+{
+  "combined_points": [
+    [
+      0.003,
+      0.1
+    ]
+  ],
+  "device": "cpu",
+  "global_seed": 1234,
+  "kodak_dir": "kodak",
+  "loss_rates": [
+    0.1
+  ],
+  "max_images": 1,
+  "model_name": "minnen2018",
+  "n_runs": 1,
+  "quality": 3,
+  "redundancies": [
+    3.0
+  ],
+  "results_dir": "results/validation",
+  "substitution_rates": [
+    0.003
+  ]
+}

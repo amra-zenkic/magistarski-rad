@@ -1,0 +1,4 @@
+image,codec,quality,scenario,redundancy,sub_rate,sub_rate_pct,loss_rate,loss_rate_pct,n_trials,successes,success_rate,psnr_clean,psnr_recovered_mean,compressed_bytes,compressed_bpp_serialized,num_chunks,generated_oligos,dna_acceptance_rate,valid_oligos_mean,valid_oligos_std,discarded_checksum_mean,decoded_chunks_mean,substitutions_mean,lost_oligos_mean,trial_time_sec_mean,success_rate_ci95_low,success_rate_ci95_high
+kodim01.png,minnen2018,3,combined,3.0,0.003,0.3,0.1,10.0,1,1,1.0,28.993706,28.993706,23897,0.486186,613,1839,0.110173,959.0,,706.0,613.0,1040.0,174.0,12.417571,0.206549,1.0
+kodim01.png,minnen2018,3,loss_only,3.0,0.0,0.0,0.1,10.0,1,1,1.0,28.993706,28.993706,23897,0.486186,613,1839,0.110173,1651.0,,0.0,613.0,0.0,188.0,13.177346,0.206549,1.0
+kodim01.png,minnen2018,3,substitution_only,3.0,0.003,0.3,0.0,0.0,1,1,1.0,28.993706,28.993706,23897,0.486186,613,1839,0.110173,1053.0,,786.0,613.0,1007.0,0.0,13.279313,0.206549,1.0

@@ -1,0 +1,2 @@
+sub_rate,success_rate,psnr_clean_mean,psnr_err,degradacija_db,valid_oligos_mean,discarded_checksum_mean,decoded_chunks_mean,expected_valid_with_loss_mean
+0.003,0.9875,31.362355,31.357391,0.0,642.308333,460.691667,364.1625,642.249846
