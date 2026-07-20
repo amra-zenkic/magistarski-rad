@@ -77,6 +77,12 @@ from compressai.zoo import mbt2018
 
 from experiment_seeding import derive_trial_seed
 from statistics_utils import wilson_interval
+from checkpoint_utils import (
+    append_checkpoint,
+    atomic_write_json,
+    load_checkpoint,
+    validate_resume_config,
+)
 
 
 # ============================================================
@@ -110,6 +116,9 @@ REDUNDANCIES = [2.0, 2.5, 3.0]
 
 # Broj Monte Carlo ponavljanja po kombinaciji parametara.
 N_RUNS = 10
+
+# Broj novih trialova izmedju atomskih checkpoint zapisa.
+CHECKPOINT_EVERY = 25
 
 # Supstitucija po bazi.
 # sub_rate = 0.003 znači da svaka baza ima 0.3% vjerovatnoće da bude zamijenjena.
@@ -167,6 +176,7 @@ class ExperimentConfig:
     substitution_rates: tuple[float, ...]
     loss_rates: tuple[float, ...]
     combined_points: tuple[tuple[float, float], ...]
+    checkpoint_every: int
 
     def to_dict(self) -> dict[str, Any]:
         result = asdict(self)
@@ -202,6 +212,7 @@ def parse_args(argv: list[str] | None = None) -> ExperimentConfig:
     parser.add_argument("--quality", type=int, default=QUALITY)
     parser.add_argument("--seed", type=int, default=RANDOM_SEED, dest="global_seed")
     parser.add_argument("--runs", type=int, default=N_RUNS, dest="n_runs")
+    parser.add_argument("--checkpoint-every", type=int, default=CHECKPOINT_EVERY)
     parser.add_argument("--max-images", type=int, default=MAX_IMAGES)
     parser.add_argument("--redundancies", type=float, nargs="+", default=REDUNDANCIES)
     parser.add_argument(
@@ -219,6 +230,8 @@ def parse_args(argv: list[str] | None = None) -> ExperimentConfig:
 
     if args.n_runs <= 0:
         parser.error("--runs mora biti pozitivan.")
+    if args.checkpoint_every <= 0:
+        parser.error("--checkpoint-every mora biti pozitivan.")
     if args.max_images is not None and args.max_images <= 0:
         parser.error("--max-images mora biti pozitivan.")
     if not 1 <= args.quality <= 8:
@@ -249,6 +262,7 @@ def parse_args(argv: list[str] | None = None) -> ExperimentConfig:
         substitution_rates=tuple(args.substitution_rates),
         loss_rates=tuple(args.loss_rates),
         combined_points=tuple(args.combined_points),
+        checkpoint_every=args.checkpoint_every,
     )
 
 
@@ -1328,9 +1342,23 @@ def main(argv: list[str] | None = None) -> None:
     config.results_dir.mkdir(parents=True, exist_ok=True)
 
     config_path = config.results_dir / "error_simulation_config.json"
-    config_path.write_text(
-        json.dumps(config.to_dict(), indent=2, sort_keys=True), encoding="utf-8"
-    )
+    per_run_path = config.results_dir / "error_simulation_per_run.csv"
+    current_config = config.to_dict()
+    if per_run_path.exists():
+        if not config_path.exists():
+            raise FileNotFoundError(
+                "Pronadjen je checkpoint bez error_simulation_config.json. "
+                "Premjestite checkpoint ili koristite novi --results-dir."
+            )
+        existing_config = json.loads(config_path.read_text(encoding="utf-8"))
+        validate_resume_config(existing_config, current_config)
+    atomic_write_json(current_config, config_path)
+
+    checkpoint_df = load_checkpoint(per_run_path)
+    completed_trial_seeds = {
+        int(seed) for seed in checkpoint_df.get("run_seed", pd.Series(dtype="uint64"))
+    }
+    del checkpoint_df
 
     print("=" * 70)
     print("DNA error simulation za AI kompresiju i DNA Fountain storage")
@@ -1343,6 +1371,8 @@ def main(argv: list[str] | None = None) -> None:
     print(f"Kodak folder: {config.kodak_dir}")
     print(f"Results folder: {config.results_dir}")
     print(f"Config: {config_path}")
+    print(f"Checkpoint interval: {config.checkpoint_every} trialova")
+    print(f"Nastavak: {len(completed_trial_seeds)} trialova vec zavrseno")
     print("=" * 70)
 
     image_paths = get_kodak_images(config.kodak_dir, config.max_images)
@@ -1382,9 +1412,14 @@ def main(argv: list[str] | None = None) -> None:
     print(f"Ukupan broj trialova: {total_trials}")
     print("=" * 70)
 
-    rows: list[dict[str, Any]] = []
-    used_trial_seeds: set[int] = set()
-    trial_counter = 0
+    pending_rows: list[dict[str, Any]] = []
+    used_trial_seeds: set[int] = set(completed_trial_seeds)
+    trial_counter = len(completed_trial_seeds)
+
+    if trial_counter > total_trials:
+        raise ValueError(
+            "Checkpoint ima vise trialova nego trenutna konfiguracija eksperimenta."
+        )
 
     for scenario_name, redundancy, sub_rate, loss_rate in scenario_combinations:
         print(
@@ -1410,6 +1445,8 @@ def main(argv: list[str] | None = None) -> None:
                     loss_rate=loss_rate,
                     run_index=run_index,
                 )
+                if run_seed in completed_trial_seeds:
+                    continue
                 if run_seed in used_trial_seeds:
                     raise RuntimeError(
                         "Detektovana je kolizija izvedenih trial seed vrijednosti."
@@ -1429,7 +1466,7 @@ def main(argv: list[str] | None = None) -> None:
                     device=device,
                 )
 
-                rows.append(row)
+                pending_rows.append(row)
 
                 if row["end_to_end_success"]:
                     scenario_successes += 1
@@ -1442,16 +1479,30 @@ def main(argv: list[str] | None = None) -> None:
                         f"decoded={row['decoded_chunks']}/{row['num_chunks']}"
                     )
 
-        print(
-            f"  Scenario success rate: "
-            f"{scenario_successes}/{scenario_trials} = "
-            f"{scenario_successes / scenario_trials:.3f}"
+                if len(pending_rows) >= config.checkpoint_every:
+                    saved_count = append_checkpoint(pending_rows, per_run_path)
+                    pending_rows.clear()
+                    print(f"  Checkpoint sacuvan: {saved_count}/{total_trials}")
+
+        if scenario_trials:
+            print(
+                f"  Novi trialovi - success rate: "
+                f"{scenario_successes}/{scenario_trials} = "
+                f"{scenario_successes / scenario_trials:.3f}"
+            )
+        else:
+            print("  Scenario je vec kompletiran u checkpointu.")
+
+    if pending_rows:
+        saved_count = append_checkpoint(pending_rows, per_run_path)
+        pending_rows.clear()
+        print(f"  Checkpoint sacuvan: {saved_count}/{total_trials}")
+
+    per_run_df = load_checkpoint(per_run_path)
+    if len(per_run_df) != total_trials:
+        raise RuntimeError(
+            f"Checkpoint ima {len(per_run_df)} redova, a ocekivano je {total_trials}."
         )
-
-    per_run_df = pd.DataFrame(rows)
-
-    per_run_path = config.results_dir / "error_simulation_per_run.csv"
-    per_run_df.to_csv(per_run_path, index=False)
 
     per_image_df = summarize_per_image(per_run_df)
     per_image_path = config.results_dir / "error_simulation_per_image.csv"

@@ -73,3 +73,12 @@ The total-variation distance columns compare empirical attempted/accepted
 degree distributions with the configured robust soliton distribution. A larger
 accepted-distance value indicates that GC or homopolymer filtering changed the
 degree distribution more strongly.
+
+## Checkpoint and resume
+
+The DNA error simulation atomically checkpoints `error_simulation_per_run.csv`
+after every 25 new trials. Re-running the same command with the same results
+directory automatically skips completed deterministic trial seeds. Change the
+interval with `--checkpoint-every 10`. If scientific experiment parameters do
+not match the saved configuration, resume stops instead of mixing experiments;
+use a different `--results-dir` for the new experiment.
