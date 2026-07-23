@@ -1,0 +1,61 @@
+{
+  "checkpoint_every": 25,
+  "combined_points": [
+    [
+      0.001,
+      0.1
+    ],
+    [
+      0.002,
+      0.1
+    ],
+    [
+      0.003,
+      0.1
+    ],
+    [
+      0.003,
+      0.2
+    ],
+    [
+      0.004,
+      0.1
+    ],
+    [
+      0.005,
+      0.1
+    ]
+  ],
+  "device": "cuda",
+  "global_seed": 1234,
+  "kodak_dir": "kodak",
+  "loss_rates": [
+    0.0,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4
+  ],
+  "max_images": null,
+  "model_name": "minnen2018",
+  "n_runs": 10,
+  "quality": 3,
+  "redundancies": [
+    2.0,
+    2.5,
+    3.0
+  ],
+  "results_dir": "results\\final_full_gpu",
+  "substitution_rates": [
+    0.0,
+    0.0005,
+    0.001,
+    0.002,
+    0.003,
+    0.004,
+    0.005,
+    0.008,
+    0.01
+  ]
+}
